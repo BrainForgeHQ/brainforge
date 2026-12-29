@@ -58,3 +58,37 @@ passage in source order. Citations use one-based paragraph numbers in the
 current documents. Missing or invalid files cause a nonzero CLI exit.
 The catalog is an experimental application interface. It makes no assumptions
 about permanent Expert or Brain ownership.
+
+## BF-007 · Import one YouTube source
+
+Run from the repository root with the optional dependency installed
+(`python3 -m pip install -e '.[youtube]'` or an existing `yt-dlp` on PATH).
+Only import material you have permission to process.
+
+```sh
+python3 -m brainforge.cli.main forge --brain jensen \
+  --source https://youtu.be/PY6TSu3U1Rg --auto-captions
+python3 -m brainforge.cli.main --catalog brains/jensen board "Aislamiento de agentes"
+python3 -m brainforge.cli.main --catalog brains/jensen board "Energía e infraestructura"
+```
+
+The default requests manual English captions. Use `--language` for another
+language. Explicit `--auto-captions` requests the original automatic track
+(e.g. en-orig) instead. Availability depends on the video. The importer
+requests JSON3 captions only. No audio or video is saved.
+
+The local bundle in `brains/<brain>/assets/imports/<video>-<language>-<mode>/`
+contains raw captions, normalized Markdown, JSON-compatible YAML metadata
+and a derived evidence index. New runs validate and reuse the same bundle.
+The index contains provisional statements and timestamp links, one per
+roughly 30-second passage. Passage boundaries can split ideas or mix speakers.
+Use the index for retrieval and check the original before attribution.
+The counts printed by forge describe this source only. Historical placeholders
+and brain.yaml are not a live inventory.
+
+The Jensen board reads curated Spanish notes in `assets/research`, not raw
+captions. The notes distinguish Huang's signed NVIDIA article from the
+Dell conversation. The JSON quote field reproduces a local note, not a
+verbatim quote from Huang. Additional imports require editorial review
+before their findings are added to this profile. Full local bundles are
+ignored by Git.
