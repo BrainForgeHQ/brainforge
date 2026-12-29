@@ -5,7 +5,9 @@ import json
 import re
 from pathlib import Path
 
+from brainforge.advice import ask
 from brainforge.boards import Catalog
+from brainforge.candidates import candidates
 from brainforge.research import research
 from brainforge.importers.youtube_importer import YouTubeImporter
 from brainforge.pipelines.youtube import forge_asset
@@ -37,6 +39,13 @@ def main(argv=None):
     forge.add_argument("--source", required=True)
     forge.add_argument("--language", default="en")
     forge.add_argument("--auto-captions", action="store_true")
+    review = commands.add_parser("candidates")
+    review.add_argument("query")
+    review.add_argument("--limit", type=int, default=5)
+    advice = commands.add_parser("ask")
+    advice.add_argument("question")
+    advice.add_argument("--expert", required=True)
+    advice.add_argument("--signed-only", action="store_true")
     search = commands.add_parser("research")
     search.add_argument("query")
     search.add_argument("--limit", type=int, default=3)
@@ -46,6 +55,7 @@ def main(argv=None):
     commands.add_parser("experts")
     board = commands.add_parser("board")
     board.add_argument("objective")
+    board.add_argument("--with-advice", action="store_true")
     group = board.add_mutually_exclusive_group()
     group.add_argument("--size", type=int, default=3)
     group.add_argument("--member", action="append", default=[])
@@ -55,16 +65,21 @@ def main(argv=None):
             print(json.dumps(_forge(args), ensure_ascii=False, indent=2))
             return
         if not args.catalog:
-            parser.error("--catalog is required for experts, research and board")
+            parser.error("--catalog is required for experts, ask, candidates, research and board")
         catalog = Catalog(args.catalog)
-        if args.command == "research":
+        if args.command == "candidates":
+            result = candidates(catalog.root, args.query, limit=args.limit)
+        elif args.command == "ask":
+            result = ask(catalog, args.expert, args.question, signed_only=args.signed_only)
+        elif args.command == "research":
             result = research(catalog, args.query, expert_id=args.expert,
                               limit=args.limit, transcripts=args.transcripts)
         elif args.command == "experts":
             result = [{"id": e.id, "name": e.name, "topics": sorted(e.topics)}
                       for e in catalog.experts.values()]
         else:
-            result = catalog.board(args.objective, size=args.size, members=tuple(args.member))
+            result = catalog.board(args.objective, size=args.size, members=tuple(args.member),
+                                   with_advice=args.with_advice)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, ensure_ascii=False, indent=2))

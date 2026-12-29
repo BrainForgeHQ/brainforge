@@ -98,3 +98,40 @@ ignored by Git.
 See the [source inventory](brains/jensen/assets/research/README.md) for
 coverage, provenance and examples. The local transcript search returns
 unverified speaker excerpts. Only reviewed notes participate in board selection.
+
+## Experimental decision support
+
+From the repository root, run these examples with Python 3.11 or newer.
+
+```sh
+python3 -m brainforge.cli.main --catalog brains/jensen ask --expert jensen "¿Cómo reducir la latencia de agentes antes de comprar GPU?"
+python3 -m brainforge.cli.main --catalog brains/jensen ask --expert jensen --signed-only "energía y redes"
+python3 -m brainforge.cli.main --catalog brains/jensen board --with-advice "liderazgo y cultura"
+python3 -m brainforge.cli.main --catalog brains/jensen candidates "inference tokens"
+```
+
+The first three commands work from the checked-in notes. The last command
+requires local English caption bundles. It returns at most one sentence
+candidate per bundle, with the surrounding caption window, its start time
+and the character offset inside that window. Sentence boundaries are
+heuristic. Candidates are unverified and never become advice automatically.
+Keep this output local when it contains transcript material.
+
+The [nine decision cases](brains/jensen/analysis/jensen.toml) are editorial
+applications by BrainForge. Topic words select cases. The system cannot
+interpret negation or answer arbitrary questions. Each case links to
+[reviewed note excerpts](brains/jensen/analysis/notes.json). The excerpts
+are paraphrases. Each record identifies a signed article, an unverified
+speaker or third-party commentary. Multiple links may refer to the same work.
+
+A case is withheld if a required note changes or is excluded by the signed
+filter. After editorial review of an updated paragraph, update its exact
+summary, URL, attribution and SHA-256 of the stripped UTF-8 paragraph.
+The checksum identifies the local text only. It does not authenticate
+the speaker or validate the linked source.
+
+Check the advice status separately from board retrieval status. Supported
+means that every matched case has its required references. Partial means
+some cases were withheld. Insufficient evidence means all matched cases
+were withheld. No match means no configured topic matched. Existing board
+responses are unchanged unless callers opt into advice.

@@ -4,7 +4,8 @@ import json
 import re
 from pathlib import Path
 
-from brainforge.boards import Catalog, _tokens
+from brainforge.boards import Catalog
+from brainforge.text import _tokens
 
 
 def _notes(catalog, expert, terms):

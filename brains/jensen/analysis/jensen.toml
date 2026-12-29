@@ -1,0 +1,63 @@
+# References point to complete editorial notes by URL, independent of paragraph order.
+[[cases]]
+id = "agents"
+terms = "agentes agente agentico agenticos agents orquestación memoria herramientas almacenamiento latencia aislamiento"
+action = "Traza una tarea completa del agente. Separa el tiempo de inferencia del tiempo que consumen las herramientas, la memoria y las consultas. Prueba el mismo flujo con permisos mínimos antes de aumentar la capacidad."
+check = "¿Qué paso concentra la espera y qué permisos necesita en realidad?"
+sources = ["https://youtu.be/gwW8GKwHB3I?t=219", "https://youtu.be/PY6TSu3U1Rg?t=518", "https://youtu.be/PY6TSu3U1Rg?t=385"]
+
+[[cases]]
+id = "inference"
+terms = "inferencia costo costos coste costes rendimiento tokens razonamiento rentabilidad inference"
+action = "Compara dos configuraciones con las mismas tareas y el mismo umbral de calidad. Registra el costo y la energía por tarea aceptada, además de los tokens por segundo."
+check = "¿Cuántas tareas cumplen el criterio de calidad dentro del presupuesto?"
+sources = ["https://youtu.be/Hrbq66XqtCo?t=2079", "https://youtu.be/k-xtmISBCNE?t=128", "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=At%20the%20foundation%20is%20energy"]
+
+[[cases]]
+id = "capacity"
+terms = "infraestructura energia electricidad redes refrigeracion chips gpu gpus capacidad computo"
+action = "Antes de ampliar el clúster, mide el margen eléctrico y térmico, la saturación de red y el ancho de banda de memoria con una carga representativa."
+check = "¿Qué recurso se agota primero al aumentar la concurrencia?"
+sources = ["https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=At%20the%20foundation%20is%20energy", "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=Above%20chips%20is%20infrastructure", "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=Above%20energy%20are%20the%20chips"]
+
+[[cases]]
+id = "leadership"
+terms = "liderazgo liderar decisiones cultura comunicación directivos equipos"
+action = "En la próxima revisión del equipo, explica qué alternativas se descartaron y por qué. Pide a otra persona que use el mismo criterio en un caso nuevo."
+check = "¿Puede el equipo aplicar el criterio sin pedir una nueva instrucción?"
+sources = ["https://youtu.be/8FOdAc_i_tM?t=1071", "https://youtu.be/GFzfOT3Yr-I?t=627", "https://youtu.be/3pY0KWwVAV4?t=1859"]
+
+[[cases]]
+id = "market"
+terms = "startup startups mercado mercados producto aplicaciones oportunidad negocio"
+action = "Elige una tarea por la que un cliente pagaría hoy y prueba el producto con ese cliente antes de extrapolar el tamaño del mercado."
+check = "¿Qué cambio observable justificaría que el cliente repitiera la compra?"
+sources = ["https://youtu.be/pE6sw_E9Gh0?t=2493", "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=At%20the%20top%20are%20applications"]
+
+[[cases]]
+id = "robotics"
+terms = "robots robot robótica simulación"
+action = "Ensaya la misma tarea en condiciones simuladas variadas y reserva escenarios físicos para comprobar si la habilidad se transfiere."
+check = "¿En qué condiciones cambia el resultado entre simulación y ejecución física?"
+sources = ["https://youtu.be/7ARBJQn6QkM?t=1507", "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=Above%20infrastructure%20are%20the%20models"]
+
+[[cases]]
+id = "platform"
+terms = "cuda paralelismo ecosistema desarrolladores competitiva"
+action = "Evalúa por separado qué parte del trabajo admite procesamiento paralelo y cuánto esfuerzo requiere desplegarlo en los entornos de tus clientes."
+check = "¿La ventaja depende del rendimiento medido, de la distribución o de ambos?"
+sources = ["https://youtu.be/3hptKYix4X8?t=3892", "https://youtu.be/vif8NQcjVf0?t=4683"]
+
+[[cases]]
+id = "specialization"
+terms = "soberanía abiertos especialización ajuste entrenamiento"
+action = "Compara un modelo base con una variante adaptada al dominio usando los mismos casos locales reservados para evaluación."
+check = "¿Qué errores específicos del dominio disminuyen después del ajuste?"
+sources = ["https://youtu.be/Ww9SkW0Em58?t=255", "https://youtu.be/GxBrMX1NPiQ?t=1038"]
+
+[[cases]]
+id = "work"
+terms = "empleo productividad ingeniería programación automatización"
+action = "Desglosa el puesto en tareas. Mide cuáles se aceleran, cuáles exigen revisión y qué trabajo nuevo aparece al adoptar la tecnología."
+check = "¿Qué ocurre con el tiempo total por entrega una vez incluida la revisión?"
+sources = ["https://youtu.be/m1wfJOqDUv4?t=1514", "https://youtu.be/ZQezPbUx0M8?t=846"]

@@ -1,0 +1,107 @@
+{
+  "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=At%20the%20foundation%20is%20energy": {
+    "kind": "signed_article",
+    "summary": "La capacidad de generar resultados en tiempo real depende de la electricidad disponible.",
+    "sha256": "1c6ab71a00008552e41adb161aeb2e8d690bb3fa92404437420b59677fa7b8f0"
+  },
+  "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=Above%20energy%20are%20the%20chips": {
+    "kind": "signed_article",
+    "summary": "Para ampliar el cómputo de IA importan el paralelismo, el ancho de banda de memoria y las conexiones entre procesadores.",
+    "sha256": "d2bba49138a6725b726f3399140c38b044b1430f2efc71d8723147acf66928fa"
+  },
+  "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=Above%20chips%20is%20infrastructure": {
+    "kind": "signed_article",
+    "summary": "Redes y refrigeración permiten que muchos procesadores funcionen como un sistema coordinado.",
+    "sha256": "b792283df7c8e65eca802217bcaf743af47f222346be4b92e4417318bf99e45a"
+  },
+  "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=Above%20infrastructure%20are%20the%20models": {
+    "kind": "signed_article",
+    "summary": "El lenguaje es una de varias especialidades posibles, junto con la simulación física y la robótica.",
+    "sha256": "8ff7bd6a06b4427c4350ce858a029fa18d7b7e05a18b7b420254445b7b4925ee"
+  },
+  "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=At%20the%20top%20are%20applications": {
+    "kind": "signed_article",
+    "summary": "El valor económico aparece al aplicar las capacidades de IA a una tarea concreta, como el descubrimiento de fármacos.",
+    "sha256": "f6b802dc2a3608adc5ac7f8b0786f6612dcb29f158737d74d0796ce556be564e"
+  },
+  "https://youtu.be/PY6TSu3U1Rg?t=385": {
+    "kind": "unverified_speaker",
+    "summary": "Se distingue el modelo del entorno controlado que ejecuta las acciones del agente.",
+    "sha256": "4ff6b3a71504ccd0b233da55ac3c8d1b6840d98aa72aba5a74c06fced94c5cda"
+  },
+  "https://youtu.be/PY6TSu3U1Rg?t=518": {
+    "kind": "unverified_speaker",
+    "summary": "El rendimiento de las consultas a bases de datos puede dejar al sistema de generación esperando al agente.",
+    "sha256": "03b9177980f8f0bdf7651fb7663c24b26139325d7b54a2ec30054358fc03d6c3"
+  },
+  "https://youtu.be/3hptKYix4X8?t=3892": {
+    "kind": "unverified_speaker",
+    "summary": "Para aprovechar el paralelismo de CUDA, primero hay que dividir el problema en operaciones que puedan ejecutarse simultáneamente.",
+    "sha256": "b6e4d47d27586487de68d5ca3b4e772d5908593e5a21cc3a9900b256d8a58c55"
+  },
+  "https://youtu.be/7ARBJQn6QkM?t=1507": {
+    "kind": "unverified_speaker",
+    "summary": "La simulación permite entrenar robots en escenarios que varían la iluminación y la hora del día. En robótica, esa variedad amplía las experiencias disponibles antes de probar en el mundo físico.",
+    "sha256": "f9fca1553f690fac5d8d12f981b413d9e9c902da4011b55fd5bba6f38decde6d"
+  },
+  "https://youtu.be/Hrbq66XqtCo?t=2079": {
+    "kind": "unverified_speaker",
+    "summary": "Para comparar el costo de inferencia se proponen dos medidas distintas, rendimiento por dólar y rendimiento por vatio. Con energía limitada, importa cuántos tokens puede generar la instalación dentro de ese límite.",
+    "sha256": "2d3b6f602585d25923246f0af570093f3e58a3216e9a0477831f310af326ede7"
+  },
+  "https://youtu.be/vif8NQcjVf0?t=4683": {
+    "kind": "unverified_speaker",
+    "summary": "La ventaja competitiva de CUDA se relaciona con el ecosistema de desarrolladores y con la disponibilidad de la plataforma en distintas nubes. Esa distribución complementa la integración técnica.",
+    "sha256": "9162ae31a28883089b67d7bace263aba31abce6a5473fa9b477237b62e6a5200"
+  },
+  "https://youtu.be/gwW8GKwHB3I?t=219": {
+    "kind": "unverified_speaker",
+    "summary": "Los agentes consultan memoria de trabajo y memoria persistente, usan herramientas y coordinan modelos distintos. El almacenamiento también condiciona la capacidad de un sistema de agentes.",
+    "sha256": "2602afc0a64db9e4183feccf9d9843fc9732b4d945686ff5469c3cd1f93b5683"
+  },
+  "https://youtu.be/pE6sw_E9Gh0?t=2493": {
+    "kind": "unverified_speaker",
+    "summary": "En la estrategia de una startup, anticipar la formación de un mercado es distinto de proyectar una cuota pequeña de un mercado que ya es enorme.",
+    "sha256": "8abc2cfc918a1018d9b99d6234513b1c3dc6c7bceaaf7c4d0eb028a1e2f9f095"
+  },
+  "https://youtu.be/3pY0KWwVAV4?t=1859": {
+    "kind": "commentary",
+    "summary": "El presentador interpreta la enseñanza repetida de la misión y los principios como una herramienta de liderazgo para transmitir la cultura de una empresa.",
+    "sha256": "f819527cdf50c12cf090667739c00b1136fbf26422e786dac3a980cbf44990cf"
+  },
+  "https://youtu.be/8FOdAc_i_tM?t=1071": {
+    "kind": "unverified_speaker",
+    "summary": "El liderazgo también se enseña al razonar frente al equipo directivo. Compartir el proceso de toma de decisiones permite que otros observen cómo se evalúan los aciertos y los reveses.",
+    "sha256": "54ed147a918ecb1fc0c832ce2f678509b29f9dba68e6c01d542d50db1bf4ae49"
+  },
+  "https://youtu.be/k-xtmISBCNE?t=128": {
+    "kind": "unverified_speaker",
+    "summary": "La discusión sobre inferencia y razonamiento distingue entre el aumento de tokens generados y el valor del trabajo por el que un cliente está dispuesto a pagar.",
+    "sha256": "b25aad946839537beddb2ab05c3b35b9ce0a5528fcd7b3a5e41024d374cf65df"
+  },
+  "https://youtu.be/GFzfOT3Yr-I?t=627": {
+    "kind": "unverified_speaker",
+    "summary": "En la comunicación interna, compartir con el equipo amplio los problemas y las prioridades permite que todos conozcan tanto los resultados positivos como los obstáculos.",
+    "sha256": "d22dbdb537b9d2f8dac8ae1afb98ac8b682400e29c24b496d71235564f0c9356"
+  },
+  "https://youtu.be/m1wfJOqDUv4?t=1514": {
+    "kind": "unverified_speaker",
+    "summary": "Se describe el uso de asistentes de programación por equipos de software y diseño de chips como una forma de mejorar la productividad de ingeniería. Es un ejemplo empresarial sin una medición independiente del impacto.",
+    "sha256": "f66954b6ed56e0a0ca84cd4b1f838205b9b76887bf1d2a9a2d46292e4960e7bc"
+  },
+  "https://youtu.be/GxBrMX1NPiQ?t=1038": {
+    "kind": "unverified_speaker",
+    "summary": "Abrir una interfaz de ajuste posterior al entrenamiento permite que investigadores externos experimenten con modelos abiertos sin tener que operar un laboratorio completo.",
+    "sha256": "2c4ab24d7d056f5145c3d0a31bafd5a6efae8ea9479cd523cc6e9635964e12ac"
+  },
+  "https://youtu.be/Ww9SkW0Em58?t=255": {
+    "kind": "unverified_speaker",
+    "summary": "Una estrategia de soberanía tecnológica puede partir de modelos abiertos de propósito general y especializarlos con conocimiento local de una empresa o un país.",
+    "sha256": "fc18e135185b9cbad5e0519e488d730fa2be34485a70bd4c89b155afe46d8e02"
+  },
+  "https://youtu.be/ZQezPbUx0M8?t=846": {
+    "kind": "unverified_speaker",
+    "summary": "Para evaluar el efecto de la IA sobre el empleo, la discusión incluye el trabajo necesario para construir infraestructura y suministrar energía, además de las tareas que se pueden automatizar.",
+    "sha256": "485e5633c2091aaad92f60de0fecf822540494b4602c6cd2f5df52e3aeb5778b"
+  }
+}

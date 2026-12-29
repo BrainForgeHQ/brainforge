@@ -2,18 +2,13 @@
 
 import json
 import re
-import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
+from brainforge.advice import ask
+from brainforge.text import _tokens
 from brainforge.builders.knowledge_builder import KnowledgeBuilder
 from brainforge.domain.evidence import Evidence
-
-
-def _tokens(text: str) -> set[str]:
-    normalized = unicodedata.normalize("NFD", text.casefold())
-    plain = "".join(c for c in normalized if not unicodedata.combining(c))
-    return set(re.findall(r"[^\W_]+", plain))
 
 
 @dataclass(frozen=True)
@@ -72,14 +67,14 @@ class Catalog:
             remaining.difference_update(best.topics)
         return selected
 
-    def passages(self, expert: Expert, matches: set[str]):
+    def passages(self, expert: Expert, matches: set[str] | None):
         for source in expert.sources:
             path = (self.root / source).resolve()
             if not path.is_relative_to(self.root) or path.suffix.lower() not in {".md", ".txt"}:
                 raise ValueError(f"{expert.id}: invalid source {source}")
             text = path.read_text(encoding="utf-8")
             for i, paragraph in enumerate(re.split(r"\n\s*\n", text.strip()), 1):
-                if _tokens(paragraph) & matches:
+                if matches is None or _tokens(paragraph) & matches:
                     yield Evidence(source_type="local_document", source_title=source,
                                    content=paragraph.strip(), metadata={"paragraph": str(i)})
 
@@ -87,7 +82,8 @@ class Catalog:
         return max(self.passages(expert, matches),
                    key=lambda item: len(_tokens(item.content) & matches), default=None)
 
-    def board(self, objective: str, *, size: int = 3, members: tuple[str, ...] = ()) -> dict:
+    def board(self, objective: str, *, size: int = 3, members: tuple[str, ...] = (),
+              with_advice: bool = False) -> dict:
         """Return an extractive review. Explicit membership overrides automatic sizing."""
         terms = _tokens(objective)
         if not terms or size < 1:
@@ -108,6 +104,11 @@ class Catalog:
                 "id": expert.id, "name": expert.name, "matched_topics": sorted(matches),
                 "question": expert.question, "evidence": citation,
             })
+            if with_advice:
+                configured = (self.root / "analysis" / f"{expert.id}.toml").is_file()
+                results[-1]["advice"] = (
+                    ask(self, expert.id, objective) if configured else {"status": "not_configured"}
+                )
         supported = sum(row["evidence"] is not None for row in results)
         status = "no_match" if not results else "insufficient_evidence"
         if supported:
