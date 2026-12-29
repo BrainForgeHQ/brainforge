@@ -77,3 +77,19 @@ def test_singular_plural_retrieval_and_no_fallback(monkeypatch):
     result = reason(CATALOG, "jensen", "prueba", speaker_only=True, model="test",
                     chat=lambda *args: {"keywords": "astronomy"})
     assert result["status"] == "insufficient_evidence"
+
+
+def test_mixed_search_omits_single_word_matches(monkeypatch):
+    rows = [{"speaker": "Jensen Huang", "kind": "publisher_aligned", "url": word,
+             "text": f"Here is a long synthetic example of a database {word}."}
+            for word in ("architecture", "bottleneck")]
+    monkeypatch.setattr("brainforge.semantic.attributed", lambda root: rows)
+
+    def fake(model, prompt, data, fields):
+        if "keywords" in fields:
+            return {"keywords": "database bottleneck"}
+        aligned = [c for c in data["cards"] if c["kind"] == "publisher_aligned"]
+        assert len(aligned) == 1 and "bottleneck" in aligned[0]["content"]
+        return answer([])
+
+    reason(CATALOG, "jensen", "demora", model="test", chat=fake)
