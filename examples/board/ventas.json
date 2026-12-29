@@ -1,0 +1,13 @@
+{
+  "name": "Ventas",
+  "topics": [
+    "clientes",
+    "ventas",
+    "demostración",
+    "contratar"
+  ],
+  "question": "¿Cuántas demostraciones necesita el equipo para alcanzar la meta de clientes?",
+  "sources": [
+    "sources/piloto.md"
+  ]
+}

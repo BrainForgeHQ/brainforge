@@ -1,0 +1,13 @@
+{
+  "name": "Producto",
+  "topics": [
+    "usuarios",
+    "producto",
+    "integración",
+    "configuración"
+  ],
+  "question": "¿Qué paso de la configuración conviene simplificar primero?",
+  "sources": [
+    "sources/piloto.md"
+  ]
+}

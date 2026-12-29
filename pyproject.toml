@@ -13,3 +13,6 @@ include = ["brainforge*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+
+[project.scripts]
+brainforge = "brainforge.cli.main:main"

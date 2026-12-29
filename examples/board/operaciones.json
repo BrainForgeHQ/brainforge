@@ -1,0 +1,13 @@
+{
+  "name": "Operaciones",
+  "topics": [
+    "operaciones",
+    "capacidad",
+    "cuentas",
+    "incorporar"
+  ],
+  "question": "¿Qué volumen semanal de altas puede asumir el equipo?",
+  "sources": [
+    "sources/piloto.md"
+  ]
+}

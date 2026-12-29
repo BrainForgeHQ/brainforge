@@ -1,0 +1,13 @@
+{
+  "name": "Finanzas",
+  "topics": [
+    "presupuesto",
+    "lanzamiento",
+    "soporte",
+    "costos"
+  ],
+  "question": "¿Cuánto tiempo podemos mantener el soporte con el presupuesto disponible?",
+  "sources": [
+    "sources/piloto.md"
+  ]
+}
