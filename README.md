@@ -270,3 +270,44 @@ Repeat the command after an interruption. Stage caches are keyed by model
 name, task instructions, input and schema. Use a distinct model tag if
 changing weights. The HTML contains local transcript material, so keep it
 private. The links seek to the beginning of a caption window.
+
+## Incremental consolidation
+
+From the repository root, reconcile an expert against local automatic English
+caption indexes, or request consolidation after forging a source.
+
+```sh
+python3 -m brainforge.cli.main --catalog brains/jensen consolidate --expert jensen
+python3 -m brainforge.cli.main forge --brain jensen --auto-captions \
+  --source https://youtu.be/PY6TSu3U1Rg --consolidate jensen
+```
+
+The initial pass can reuse discovery proposals when the model, corpus and
+cached batches match. Then it tracks each video separately. Every run checks
+the local files. An unchanged source keeps its proposals and links, even when
+new videos sort before it. A changed video is reprocessed locally. Removing a
+bundle retires its links from the active view. A missing or modified candidate
+anchor flags the candidate for review. Historical snapshots still contain
+previous references. Consolidation does not erase private material.
+
+The classifier compares only windows selected during extraction with existing
+editorial principles and discovery candidates. It proposes at most one link
+per window. A second pass checks that link. A blind pass must independently
+agree and locate a unique 6–18 word span in the original paragraph. All passes
+use the same model, so this can still miss links or produce false positives.
+A link remains a suggestion, not a verified fact or speaker attribution.
+Source timestamps point to the window. Character offsets are zero-based
+and exclude the end. A new video is not necessarily independent evidence.
+
+Each successful change writes a JSON snapshot and a Markdown review in
+`brains/<brain>/assets/imports/consolidation/<expert>/history/`.
+The atomic `current.json` pointer contains the full active state and the
+parent revision. The command returns the report path, source and link deltas,
+and the number of calls made during that run. The workspace uses an advisory
+writer lock. Interrupted updates can reuse cached model responses. Raw source
+material, reports and caches stay local. A model or rule change can invalidate
+classifications. Use a new model tag when replacing model weights.
+
+New proposals stay in the per-video ledger, even without a matching rule.
+Run discovery separately to group them into new candidate principles. Neither
+command edits approved models or automatically changes expert responses.

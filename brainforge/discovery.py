@@ -50,7 +50,7 @@ def cached(cache, stage, model, instruction, data, fields, chat):
     return response
 
 
-def corpus(root):
+def corpus(root, *, allow_empty=False):
     rows = []
     for path in sorted((root / "assets/imports").glob("*-en-automatic/evidence.json")):
         if not path.resolve().is_relative_to(root.resolve()):
@@ -66,7 +66,7 @@ def corpus(root):
                 raise ValueError(f"Inconsistent index in {path.parent.name}, paragraph {i}")
             rows.append(dict(video=info["id"], channel=info["channel"], url=url,
                              paragraph=i, text=paragraph, start_ms=ms))
-    if not rows:
+    if not rows and not allow_empty:
         raise ValueError("No indexed automatic English captions")
     return rows
 

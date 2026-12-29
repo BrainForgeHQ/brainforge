@@ -14,6 +14,7 @@ from brainforge.discovery import DEFAULT_MODEL, discover
 from brainforge.research import research
 from brainforge.semantic import reason, local_chat
 from brainforge.concepts import inspect_graph, audit
+from brainforge.consolidation import consolidate
 from brainforge.speakers import attributed
 from brainforge.importers.youtube_importer import YouTubeImporter
 from brainforge.pipelines.youtube import forge_asset
@@ -22,11 +23,18 @@ from brainforge.pipelines.youtube import forge_asset
 def _forge(args):
     if not re.fullmatch(r"[a-z0-9_-]+", args.brain):
         raise ValueError("Invalid brain name")
-    root = Path("brains") / args.brain / "assets" / "imports"
+    workspace = Path("brains") / args.brain
+    if args.consolidate:
+        if not args.auto_captions or args.language != "en":
+            raise ValueError("Consolidation requires automatic English captions")
+        catalog = Catalog(workspace)
+        if args.consolidate not in catalog.experts:
+            raise ValueError("Unknown consolidation expert")
+    root = workspace / "assets" / "imports"
     path = YouTubeImporter().import_transcript(
         args.source, root=root, language=args.language, automatic=args.auto_captions)
     brain = forge_asset(path, args.brain)
-    return {
+    result = {
         "brain": brain.name, "transcript": str(path),
         "index": str(path.with_name("evidence.json")),
         "caption_type": "automatic" if args.auto_captions else "manual",
@@ -34,6 +42,9 @@ def _forge(args):
         "evidence": sum(len(u.evidence) for u in brain.knowledge_units),
         "knowledge_units": len(brain.knowledge_units),
     }
+    if args.consolidate:
+        result["consolidation"] = consolidate(catalog, args.consolidate, model=args.model)
+    return result
 
 
 def main(argv=None):
@@ -45,6 +56,8 @@ def main(argv=None):
     forge.add_argument("--source", required=True)
     forge.add_argument("--language", default="en")
     forge.add_argument("--auto-captions", action="store_true")
+    forge.add_argument("--consolidate", metavar="EXPERT")
+    forge.add_argument("--model", default=DEFAULT_MODEL)
     for name in ("concepts", "audit"):
         graph = commands.add_parser(name)
         graph.add_argument("--expert", required=True)
@@ -53,6 +66,9 @@ def main(argv=None):
         graph.add_argument("--signed-only", action="store_true")
         if name == "audit":
             graph.add_argument("--model", default=DEFAULT_MODEL)
+    sync = commands.add_parser("consolidate")
+    sync.add_argument("--expert", required=True)
+    sync.add_argument("--model", default=DEFAULT_MODEL)
     discovery = commands.add_parser("discover")
     discovery.add_argument("--model", default=DEFAULT_MODEL)
     discovery.add_argument("--compare", metavar="EXPERT")
@@ -92,7 +108,9 @@ def main(argv=None):
         if not args.catalog:
             parser.error("--catalog is required except for forge")
         catalog = Catalog(args.catalog)
-        if args.command == "discover":
+        if args.command == "consolidate":
+            result = consolidate(catalog, args.expert, model=args.model)
+        elif args.command == "discover":
             def progress(done, total, count):
                 if done == total or done % 10 == 0:
                     print(f"{done}/{total} batches, {count} proposals", file=sys.stderr)
