@@ -224,3 +224,49 @@ Two checks have different roles.
   sharing a model or concept. It returns explanations and references for
   review. Its findings do not change the graph or override a source.
   This review covers the selected notes, not all raw caption combinations.
+
+## Discover recurring mental models
+
+Run the following command after importing the English captions. Discovery
+uses the local Ollama model configured for semantic analysis. Use `--model`
+to select another installed model. Omit `--compare jensen` to skip the
+optional comparison with the current editorial models.
+
+```sh
+python3 -m brainforge.cli.main --catalog brains/jensen discover --compare jensen
+```
+
+The command analyzes the entire workspace's indexed automatic English caption
+bundles. The comparison profile only affects the last step. The command
+produces a JSON summary on stdout and writes the following local artifacts
+under `brains/jensen/assets/imports/discovery/`, ignored by Git.
+
+| File | Contents |
+| --- | --- |
+| `report.html` | Searchable Spanish review with English caption excerpts and video links |
+| `report.json` | Provisional models, coverage, source references and checksums |
+| `proposals.json` | Earlier single-window proposals, including ones without corroboration |
+
+### How to interpret results
+
+1. The importer validates the original captions, normalized paragraphs and
+   timestamps against each evidence index. Each window enters one first-pass
+   batch. Batches never mix videos. The prompt asks for up to three rules per
+   batch, so coverage of the text does not imply exhaustive extraction.
+2. The pipeline interleaves videos and asks the model to group similar
+   decision mechanisms. It then merges related groups. A theme alone is
+   insufficient to establish a rule.
+3. A synthesis pass receives up to ten original windows from distinct videos
+   and channels. A separate call to the same model checks the principle
+   against these windows. At least two matching windows must survive both
+   passes. The code rejects duplicate channels and normalized exact repeats.
+   Separate channels may still represent the same conversation.
+4. Candidates remain outside the expert's answers and graph. Review the
+   passages and speakers before attribution. The boundary and test are
+   generated hypotheses. A conflict flag concerns only the sampled passages.
+   A missing related model does not establish novelty.
+
+Repeat the command after an interruption. Stage caches are keyed by model
+name, task instructions, input and schema. Use a distinct model tag if
+changing weights. The HTML contains local transcript material, so keep it
+private. The links seek to the beginning of a caption window.

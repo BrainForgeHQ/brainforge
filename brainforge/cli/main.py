@@ -4,11 +4,13 @@ import argparse
 from collections import Counter
 import json
 import re
+import sys
 from pathlib import Path
 
 from brainforge.advice import ask
 from brainforge.boards import Catalog
 from brainforge.candidates import candidates
+from brainforge.discovery import DEFAULT_MODEL, discover
 from brainforge.research import research
 from brainforge.semantic import reason, local_chat
 from brainforge.concepts import inspect_graph, audit
@@ -50,12 +52,15 @@ def main(argv=None):
         graph.add_argument("--depth", type=int, default=1)
         graph.add_argument("--signed-only", action="store_true")
         if name == "audit":
-            graph.add_argument("--model", default="qwen3.6:35b-a3b")
+            graph.add_argument("--model", default=DEFAULT_MODEL)
+    discovery = commands.add_parser("discover")
+    discovery.add_argument("--model", default=DEFAULT_MODEL)
+    discovery.add_argument("--compare", metavar="EXPERT")
     commands.add_parser("speakers")
     semantic = commands.add_parser("reason")
     semantic.add_argument("question")
     semantic.add_argument("--expert", required=True)
-    semantic.add_argument("--model", default="qwen3.6:35b-a3b")
+    semantic.add_argument("--model", default=DEFAULT_MODEL)
     sources = semantic.add_mutually_exclusive_group()
     sources.add_argument("--signed-only", action="store_true")
     sources.add_argument("--speaker-only", action="store_true")
@@ -87,7 +92,13 @@ def main(argv=None):
         if not args.catalog:
             parser.error("--catalog is required except for forge")
         catalog = Catalog(args.catalog)
-        if args.command in {"concepts", "audit"}:
+        if args.command == "discover":
+            def progress(done, total, count):
+                if done == total or done % 10 == 0:
+                    print(f"{done}/{total} batches, {count} proposals", file=sys.stderr)
+            models = inspect_graph(catalog, args.compare)["models"] if args.compare else None
+            result = discover(catalog.root, model=args.model, progress=progress, models=models)
+        elif args.command in {"concepts", "audit"}:
             result = inspect_graph(catalog, args.expert, concept=args.concept,
                                    depth=args.depth, signed_only=args.signed_only)
             if args.command == "audit":
