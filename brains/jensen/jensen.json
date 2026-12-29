@@ -47,6 +47,7 @@
   "question": "¿Qué recurso limita la capacidad de entregar valor con este sistema de IA?",
   "sources": [
     "assets/research/estrategia.md",
-    "assets/research/conversaciones.md"
+    "assets/research/conversaciones.md",
+    "assets/research/condiciones.md"
   ]
 }

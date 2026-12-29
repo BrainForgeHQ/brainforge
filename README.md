@@ -187,3 +187,40 @@ Callers should consume `basis`, `application`, `limitation` and `evidence`
 only on `generated`. The other outcomes are `insufficient_evidence` and
 `review_failed`. Service or configuration errors cause a nonzero CLI exit.
 No generated response is added to the knowledge base automatically.
+
+## Mental models, concept links and disagreement
+
+The [Jensen graph](brains/jensen/analysis/jensen.graph.json) adds editorial
+principles, limits and directed relationships to the decision cases. Every
+relationship references a specific note. An absent or changed note removes
+its edges and disables models that depend on them. No graph database is required.
+
+```sh
+python3 -m brainforge.cli.main --catalog brains/jensen concepts --expert jensen --concept agentes --depth 2
+python3 -m brainforge.cli.main --catalog brains/jensen ask --expert jensen "Costo de inferencia"
+python3 -m brainforge.cli.main --catalog brains/jensen audit --expert jensen
+```
+
+The concepts command follows links in both directions for one to four hops
+and preserves the original direction in the output. Omit the concept for the
+full graph. Both concepts and audit support `--signed-only`. The latter
+restricts the graph to notes based on signed articles.
+
+A model consists of an editorial principle, a boundary condition and a test.
+The board with `--with-advice` and the ask command return the model and links
+alongside the proposed application. The reason command can use matching
+models as guidance, never as evidence. Speaker-only mode excludes these hints.
+
+Two checks have different roles.
+
+- Structured comparisons group edges with the same subject, relation and
+  object. Opposite polarities in identical explicit conditions produce a
+  possible contradiction. Missing conditions require review. Different
+  values for the same condition are reported as a context change. Conditions
+  are curated categorical labels, without inference about overlapping ranges.
+  The system withholds affected advice. A generated answer citing a flagged
+  note returns `conflict_review` without the recommendation.
+- The optional audit runs the local model once per distinct pair of notes
+  sharing a model or concept. It returns explanations and references for
+  review. Its findings do not change the graph or override a source.
+  This review covers the selected notes, not all raw caption combinations.

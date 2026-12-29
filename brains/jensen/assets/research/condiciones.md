@@ -1,0 +1,1 @@
+Escenario hipotético de la entrevista. Si la electricidad fuera abundante y gratuita, el rendimiento por vatio perdería prioridad como criterio de selección. [Dwarkesh Patel, 1:07:19](https://youtu.be/Hrbq66XqtCo?t=4039)

@@ -1,7 +1,8 @@
 # Jensen Huang · Fuentes y consultas
 
-El perfil reúne 21 síntesis editoriales en español. Las primeras siete están en
-[estrategia](estrategia.md) y las otras catorce en [conversaciones](conversaciones.md).
+El perfil reúne 22 síntesis editoriales en español. Las primeras siete están en
+[estrategia](estrategia.md) y otras catorce en [conversaciones](conversaciones.md).
+La nota de [condiciones](condiciones.md) describe un escenario hipotético.
 Las notas sobre videos resumen pasajes concretos. Los subtítulos automáticos no
 identifican con certeza a cada hablante. Founders Podcast es un análisis de terceros.
 El perfil no representa a Jensen Huang ni implica su aval.

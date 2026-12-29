@@ -4,7 +4,8 @@ import json
 import re
 from http.client import HTTPConnection
 
-from brainforge.advice import _references
+from brainforge.concepts import conflicts, load_graph
+from brainforge.references import _references
 from brainforge.speakers import attributed
 from brainforge.text import _tokens
 
@@ -110,9 +111,21 @@ def reason(catalog, expert_id, question, *, model, signed_only=False, speaker_on
         return result
     cards = [{"id": i, "kind": row["kind"], "content": row.get("summary") or row["text"]}
              for i, row in enumerate(rows)]
+    graph = None
+    hints = {}
+    if not speaker_only:
+        notes = {r["url"]: r for r in rows if "summary" in r}
+        graph = load_graph(catalog.root / "analysis", expert_id, notes)
+        if graph:
+            for key, lens in graph["models"].items():
+                if _tokens(lens["terms"]) & _tokens(question):
+                    hints[key] = {k: lens[k] for k in ("principle", "boundary", "test")}
     fields = {"basis": {"type": "string"}, "application": {"type": "string"},
               "limitation": {"type": "string"},
               "ids": {"type": "array", "items": {"type": "integer"}}}
+    data = {"question": question, "cards": cards}
+    if hints:
+        data["editorial_heuristics_only_for_application"] = hints
     response = chat(model, """Escribe en español. Analiza la decisión sin imitar a ninguna persona.
 Use only relevant evidence cards. If off topic, speculative about a person, or unsupported,
 return empty ids. In basis synthesize only directly supported observations. In application
@@ -121,12 +134,18 @@ what is unknown. Do not name speakers, quote, make numerical claims, or write UR
 Cite 1 to 4 supporting card ids ONLY in ids, never inside the prose.
 Consider alternative bottlenecks supported by the cards before assuming a cause.
 Use a comparison with a controlled baseline. Do not invent any benchmarks or units. Máximo 60 palabras por campo. Responde exclusivamente en español.""",
-                    {"question": question, "cards": cards}, fields)
+                    data, fields)
     ids = response["ids"]
     if (not isinstance(ids, list) or not 1 <= len(ids) <= 4
             or any(type(i) is not int or not 0 <= i < len(rows) for i in ids)
             or len(set(ids)) != len(ids)):
         return result
+    cited = {rows[i]["url"] for i in ids}
+    if graph:
+        issues = conflicts(graph, cited)
+        if issues:
+            result.update(status="conflict_review", conflicts=issues)
+            return result
     answer = {key: response[key] for key in ("basis", "application", "limitation")}
     if any(not isinstance(v, str) or not v.strip() or re.search(r"https?://|www\.", v)
            for v in answer.values()):
@@ -151,5 +170,8 @@ sources. Return approved true only if all checks pass.""",
     if review["approved"] is not True:
         result["status"] = "review_failed"
         return result
+    if hints:
+        result["editorial_models"] = [key for key in hints
+                                      if cited.intersection(graph["models"][key]["sources"])]
     result.update(status="generated", **answer, evidence=[{"id": i, **rows[i]} for i in ids])
     return result

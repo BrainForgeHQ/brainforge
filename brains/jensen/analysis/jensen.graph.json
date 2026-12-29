@@ -1,0 +1,221 @@
+{
+  "models": {
+    "agents": {
+      "name": "Descomposición de la latencia",
+      "principle": "Localiza el paso que retiene la tarea antes de ampliar recursos.",
+      "boundary": "Si el tiempo fuera del modelo es mínimo, revisa la inferencia."
+    },
+    "inference": {
+      "name": "Economía de la inferencia",
+      "principle": "Evalúa el resultado útil por unidad del recurso escaso.",
+      "boundary": "Si la energía deja de limitar, vuelve a comparar costo, calidad y tiempo."
+    },
+    "capacity": {
+      "name": "Recurso limitante",
+      "principle": "La capacidad depende de varios recursos complementarios.",
+      "boundary": "Cuando desaparece una restricción, mide de nuevo cuál se satura primero."
+    },
+    "leadership": {
+      "name": "Enseñanza mediante decisiones",
+      "principle": "Haz observable el criterio que usa el equipo para decidir.",
+      "boundary": "Comprueba si el equipo aplica el criterio en un caso distinto."
+    },
+    "market": {
+      "name": "Valor antes que cuota de mercado",
+      "principle": "Contrasta la demanda de una tarea concreta antes de proyectar ventas.",
+      "boundary": "Una prueba aislada no demuestra demanda recurrente."
+    },
+    "robotics": {
+      "name": "Transferencia de simulación a realidad",
+      "principle": "Varía los escenarios de entrenamiento y contrasta el resultado en el entorno físico.",
+      "boundary": "Si los errores reales no aparecen en el simulador, revisa sus supuestos."
+    },
+    "platform": {
+      "name": "Ventaja de plataforma",
+      "principle": "Separa el rendimiento técnico del alcance del ecosistema.",
+      "boundary": "Si cambiar de entorno es costoso, mide la fricción de adopción."
+    },
+    "specialization": {
+      "name": "Especialización sobre una base común",
+      "principle": "Aísla el efecto de adaptar un modelo al conocimiento local.",
+      "boundary": "Descarta mejoras que solo aparezcan en ejemplos del entrenamiento."
+    },
+    "work": {
+      "name": "Descomposición del trabajo",
+      "principle": "Compara el proceso completo antes y después de automatizar tareas.",
+      "boundary": "Incluye revisión y nuevas responsabilidades en el balance."
+    }
+  },
+  "edges": [
+    {
+      "subject": "electricidad",
+      "relation": "condiciona",
+      "object": "capacidad",
+      "source": "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=At%20the%20foundation%20is%20energy"
+    },
+    {
+      "subject": "memoria",
+      "relation": "condiciona",
+      "object": "capacidad",
+      "source": "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=Above%20energy%20are%20the%20chips"
+    },
+    {
+      "subject": "refrigeración",
+      "relation": "condiciona",
+      "object": "capacidad",
+      "source": "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=Above%20chips%20is%20infrastructure"
+    },
+    {
+      "subject": "modelos",
+      "relation": "se aplican a",
+      "object": "robótica",
+      "source": "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=Above%20infrastructure%20are%20the%20models"
+    },
+    {
+      "subject": "aplicaciones",
+      "relation": "generan",
+      "object": "valor",
+      "source": "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=At%20the%20top%20are%20applications"
+    },
+    {
+      "subject": "agentes",
+      "relation": "requieren",
+      "object": "aislamiento",
+      "source": "https://youtu.be/PY6TSu3U1Rg?t=385"
+    },
+    {
+      "subject": "consultas",
+      "relation": "pueden aumentar",
+      "object": "latencia",
+      "source": "https://youtu.be/PY6TSu3U1Rg?t=518"
+    },
+    {
+      "subject": "CUDA",
+      "relation": "aprovecha",
+      "object": "paralelismo",
+      "source": "https://youtu.be/3hptKYix4X8?t=3892"
+    },
+    {
+      "subject": "simulación",
+      "relation": "facilita",
+      "object": "robótica",
+      "source": "https://youtu.be/7ARBJQn6QkM?t=1507"
+    },
+    {
+      "subject": "rendimiento por vatio",
+      "relation": "es prioritario para",
+      "object": "selección de infraestructura",
+      "source": "https://youtu.be/Hrbq66XqtCo?t=2079",
+      "polarity": true,
+      "conditions": {
+        "electricidad": "limitada"
+      }
+    },
+    {
+      "subject": "ecosistema",
+      "relation": "favorece",
+      "object": "CUDA",
+      "source": "https://youtu.be/vif8NQcjVf0?t=4683"
+    },
+    {
+      "subject": "agentes",
+      "relation": "dependen de",
+      "object": "memoria",
+      "source": "https://youtu.be/gwW8GKwHB3I?t=219"
+    },
+    {
+      "subject": "anticipación",
+      "relation": "orienta",
+      "object": "entrada al mercado",
+      "source": "https://youtu.be/pE6sw_E9Gh0?t=2493"
+    },
+    {
+      "subject": "enseñanza",
+      "relation": "transmite",
+      "object": "cultura",
+      "source": "https://youtu.be/3pY0KWwVAV4?t=1859"
+    },
+    {
+      "subject": "decisiones explícitas",
+      "relation": "facilitan",
+      "object": "enseñanza",
+      "source": "https://youtu.be/8FOdAc_i_tM?t=1071"
+    },
+    {
+      "subject": "valor",
+      "relation": "condiciona",
+      "object": "demanda de tokens",
+      "source": "https://youtu.be/k-xtmISBCNE?t=128"
+    },
+    {
+      "subject": "comunicación",
+      "relation": "difunde",
+      "object": "prioridades",
+      "source": "https://youtu.be/GFzfOT3Yr-I?t=627"
+    },
+    {
+      "subject": "asistentes",
+      "relation": "pueden mejorar",
+      "object": "productividad",
+      "source": "https://youtu.be/m1wfJOqDUv4?t=1514"
+    },
+    {
+      "subject": "modelos abiertos",
+      "relation": "facilitan",
+      "object": "experimentación",
+      "source": "https://youtu.be/GxBrMX1NPiQ?t=1038"
+    },
+    {
+      "subject": "modelos abiertos",
+      "relation": "permiten",
+      "object": "especialización",
+      "source": "https://youtu.be/Ww9SkW0Em58?t=255"
+    },
+    {
+      "subject": "infraestructura",
+      "relation": "genera demanda de",
+      "object": "empleo",
+      "source": "https://youtu.be/ZQezPbUx0M8?t=846"
+    },
+    {
+      "subject": "rendimiento por vatio",
+      "relation": "es prioritario para",
+      "object": "selección de infraestructura",
+      "source": "https://youtu.be/Hrbq66XqtCo?t=4039",
+      "polarity": false,
+      "conditions": {
+        "electricidad": "abundante y gratuita"
+      }
+    },
+    {
+      "subject": "agentes",
+      "relation": "dependen de",
+      "object": "almacenamiento",
+      "source": "https://youtu.be/gwW8GKwHB3I?t=219"
+    },
+    {
+      "subject": "redes",
+      "relation": "condicionan",
+      "object": "capacidad",
+      "source": "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=Above%20chips%20is%20infrastructure"
+    },
+    {
+      "subject": "electricidad",
+      "relation": "limita",
+      "object": "producción de tokens",
+      "source": "https://youtu.be/Hrbq66XqtCo?t=2079"
+    },
+    {
+      "subject": "agentes",
+      "relation": "pueden esperar por",
+      "object": "consultas",
+      "source": "https://youtu.be/PY6TSu3U1Rg?t=518"
+    },
+    {
+      "subject": "desarrolladores",
+      "relation": "forman parte de",
+      "object": "ecosistema",
+      "source": "https://youtu.be/vif8NQcjVf0?t=4683"
+    }
+  ]
+}

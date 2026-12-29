@@ -28,7 +28,7 @@ def test_all_cases_have_matching_notes():
             assert item["summary"] in paragraph and item["url"] in paragraph
             assert (item["kind"] == "signed_article") == item["url"].startswith("https://blogs.nvidia.com/")
             covered.add(item["url"])
-    assert len(covered) == 21
+    assert len(covered) == 22
 
 
 def test_attribution_and_abstention():

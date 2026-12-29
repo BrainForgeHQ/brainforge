@@ -10,7 +10,8 @@ from brainforge.advice import ask
 from brainforge.boards import Catalog
 from brainforge.candidates import candidates
 from brainforge.research import research
-from brainforge.semantic import reason
+from brainforge.semantic import reason, local_chat
+from brainforge.concepts import inspect_graph, audit
 from brainforge.speakers import attributed
 from brainforge.importers.youtube_importer import YouTubeImporter
 from brainforge.pipelines.youtube import forge_asset
@@ -42,6 +43,14 @@ def main(argv=None):
     forge.add_argument("--source", required=True)
     forge.add_argument("--language", default="en")
     forge.add_argument("--auto-captions", action="store_true")
+    for name in ("concepts", "audit"):
+        graph = commands.add_parser(name)
+        graph.add_argument("--expert", required=True)
+        graph.add_argument("--concept")
+        graph.add_argument("--depth", type=int, default=1)
+        graph.add_argument("--signed-only", action="store_true")
+        if name == "audit":
+            graph.add_argument("--model", default="qwen3.6:35b-a3b")
     commands.add_parser("speakers")
     semantic = commands.add_parser("reason")
     semantic.add_argument("question")
@@ -78,7 +87,12 @@ def main(argv=None):
         if not args.catalog:
             parser.error("--catalog is required except for forge")
         catalog = Catalog(args.catalog)
-        if args.command == "reason":
+        if args.command in {"concepts", "audit"}:
+            result = inspect_graph(catalog, args.expert, concept=args.concept,
+                                   depth=args.depth, signed_only=args.signed_only)
+            if args.command == "audit":
+                result = audit(result, args.model, local_chat)
+        elif args.command == "reason":
             result = reason(catalog, args.expert, args.question, model=args.model,
                             signed_only=args.signed_only, speaker_only=args.speaker_only)
         elif args.command == "speakers":

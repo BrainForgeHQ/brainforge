@@ -11,7 +11,7 @@ id = "inference"
 terms = "inferencia costo costos coste costes rendimiento tokens razonamiento rentabilidad inference"
 action = "Compara dos configuraciones con las mismas tareas y el mismo umbral de calidad. Registra el costo y la energía por tarea aceptada, además de los tokens por segundo."
 check = "¿Cuántas tareas cumplen el criterio de calidad dentro del presupuesto?"
-sources = ["https://youtu.be/Hrbq66XqtCo?t=2079", "https://youtu.be/k-xtmISBCNE?t=128", "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=At%20the%20foundation%20is%20energy"]
+sources = ["https://youtu.be/Hrbq66XqtCo?t=2079", "https://youtu.be/Hrbq66XqtCo?t=4039", "https://youtu.be/k-xtmISBCNE?t=128", "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=At%20the%20foundation%20is%20energy"]
 
 [[cases]]
 id = "capacity"

@@ -1,37 +1,15 @@
 """Experimental, deterministic decision support from curated, versioned notes."""
 
-import hashlib
-import json
 import tomllib
 
 from typing import TYPE_CHECKING
 
+from brainforge.concepts import conflicts, load_graph
+from brainforge.references import _references
 from brainforge.text import _tokens
 
 if TYPE_CHECKING:
     from brainforge.boards import Catalog
-
-
-def _references(catalog, expert, directory):
-    manifest = json.loads((directory / "notes.json").read_text(encoding="utf-8"))
-    passages = {
-        hashlib.sha256(p.content.encode()).hexdigest(): p
-        for p in catalog.passages(expert, None)
-    }
-    result = {}
-    for url, note in manifest.items():
-        passage = passages.get(note["sha256"])
-        if not passage:
-            continue
-        if (not note["summary"] or note["summary"] not in passage.content
-                or f"]({url})" not in passage.content
-                or note["kind"] not in {"signed_article", "unverified_speaker", "commentary"}):
-            raise ValueError(f"Invalid evidence record: {url}")
-        result[url] = {
-            "summary": note["summary"], "kind": note["kind"], "url": url,
-            "file": passage.source_title, "paragraph": int(passage.metadata["paragraph"]),
-        }
-    return result
 
 
 def ask(catalog: "Catalog", expert_id: str, question: str, *, signed_only=False):
@@ -45,7 +23,11 @@ def ask(catalog: "Catalog", expert_id: str, question: str, *, signed_only=False)
     with config.open("rb") as stream:
         cases = tomllib.load(stream)["cases"]
     notes = _references(catalog, catalog.experts[expert_id], directory)
+    if signed_only:
+        notes = {u: n for u, n in notes.items() if n["kind"] == "signed_article"}
+    graph = load_graph(directory, expert_id, notes, cases)
     analyses = []
+    flagged = []
     gaps = []
     for case in cases:
         matched = terms & _tokens(case["terms"])
@@ -54,8 +36,13 @@ def ask(catalog: "Catalog", expert_id: str, question: str, *, signed_only=False)
         sources = case["sources"]
         if not sources or len(set(sources)) != len(sources):
             raise ValueError("Each case needs distinct evidence references")
-        evidence = [notes[s] for s in sources if s in notes and
-                    (not signed_only or notes[s]["kind"] == "signed_article")]
+        evidence = [notes[s] for s in sources if s in notes]
+        if graph is not None:
+            issues = conflicts(graph, sources)
+            if issues or case["id"] not in graph["models"]:
+                flagged.extend(issue for issue in issues if issue not in flagged)
+                gaps.append(case["id"])
+                continue
         # Never apply a recommendation if any of its premises are missing.
         if len(evidence) != len(sources):
             gaps.append(case["id"])
@@ -65,6 +52,9 @@ def ask(catalog: "Catalog", expert_id: str, question: str, *, signed_only=False)
             "application": case["action"], "evaluation": case["check"],
             "evidence": evidence,
         })
+        if graph is not None:
+            analyses[-1]["mental_model"] = graph["models"][case["id"]]
+            analyses[-1]["relations"] = [e for e in graph["edges"] if e["source"] in sources]
     analyses.sort(key=lambda item: -len(item["matched"]))
     status = "insufficient_evidence" if gaps else "no_match"
     if analyses:
@@ -72,5 +62,5 @@ def ask(catalog: "Catalog", expert_id: str, question: str, *, signed_only=False)
     return {
         "expert": expert_id, "question": question, "status": status,
         "origin": "BrainForge editorial guidance", "analyses": analyses,
-        "withheld": gaps,
+        "withheld": gaps, "conflicts": flagged,
     }

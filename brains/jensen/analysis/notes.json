@@ -103,5 +103,10 @@
     "kind": "unverified_speaker",
     "summary": "Para evaluar el efecto de la IA sobre el empleo, la discusión incluye el trabajo necesario para construir infraestructura y suministrar energía, además de las tareas que se pueden automatizar.",
     "sha256": "485e5633c2091aaad92f60de0fecf822540494b4602c6cd2f5df52e3aeb5778b"
+  },
+  "https://youtu.be/Hrbq66XqtCo?t=4039": {
+    "kind": "unverified_speaker",
+    "summary": "Si la electricidad fuera abundante y gratuita, el rendimiento por vatio perdería prioridad como criterio de selección.",
+    "sha256": "7669cd0f564880edb324ce14b02218b9599fae2d080adcc41dd0efc47cb2bd0d"
   }
 }
