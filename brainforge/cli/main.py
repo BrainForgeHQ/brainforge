@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 from brainforge.boards import Catalog
+from brainforge.research import research
 from brainforge.importers.youtube_importer import YouTubeImporter
 from brainforge.pipelines.youtube import forge_asset
 
@@ -36,6 +37,12 @@ def main(argv=None):
     forge.add_argument("--source", required=True)
     forge.add_argument("--language", default="en")
     forge.add_argument("--auto-captions", action="store_true")
+    search = commands.add_parser("research")
+    search.add_argument("query")
+    search.add_argument("--limit", type=int, default=3)
+    mode = search.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--expert")
+    mode.add_argument("--transcripts", action="store_true")
     commands.add_parser("experts")
     board = commands.add_parser("board")
     board.add_argument("objective")
@@ -48,9 +55,12 @@ def main(argv=None):
             print(json.dumps(_forge(args), ensure_ascii=False, indent=2))
             return
         if not args.catalog:
-            parser.error("--catalog is required for experts and board")
+            parser.error("--catalog is required for experts, research and board")
         catalog = Catalog(args.catalog)
-        if args.command == "experts":
+        if args.command == "research":
+            result = research(catalog, args.query, expert_id=args.expert,
+                              limit=args.limit, transcripts=args.transcripts)
+        elif args.command == "experts":
             result = [{"id": e.id, "name": e.name, "topics": sorted(e.topics)}
                       for e in catalog.experts.values()]
         else:

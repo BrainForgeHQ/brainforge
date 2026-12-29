@@ -92,3 +92,9 @@ Dell conversation. The JSON quote field reproduces a local note, not a
 verbatim quote from Huang. Additional imports require editorial review
 before their findings are added to this profile. Full local bundles are
 ignored by Git.
+
+## Research with the Jensen profile
+
+See the [source inventory](brains/jensen/assets/research/README.md) for
+coverage, provenance and examples. The local transcript search returns
+unverified speaker excerpts. Only reviewed notes participate in board selection.

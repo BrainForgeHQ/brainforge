@@ -72,21 +72,20 @@ class Catalog:
             remaining.difference_update(best.topics)
         return selected
 
-    def _evidence(self, expert: Expert, matches: set[str]):
-        best_score = 0
-        best = None
+    def passages(self, expert: Expert, matches: set[str]):
         for source in expert.sources:
             path = (self.root / source).resolve()
             if not path.is_relative_to(self.root) or path.suffix.lower() not in {".md", ".txt"}:
                 raise ValueError(f"{expert.id}: invalid source {source}")
             text = path.read_text(encoding="utf-8")
             for i, paragraph in enumerate(re.split(r"\n\s*\n", text.strip()), 1):
-                score = len(_tokens(paragraph) & matches)
-                if score > best_score:
-                    best_score = score
-                    best = Evidence(source_type="local_document", source_title=source,
-                                    content=paragraph.strip(), metadata={"paragraph": str(i)})
-        return best
+                if _tokens(paragraph) & matches:
+                    yield Evidence(source_type="local_document", source_title=source,
+                                   content=paragraph.strip(), metadata={"paragraph": str(i)})
+
+    def _evidence(self, expert: Expert, matches: set[str]):
+        return max(self.passages(expert, matches),
+                   key=lambda item: len(_tokens(item.content) & matches), default=None)
 
     def board(self, objective: str, *, size: int = 3, members: tuple[str, ...] = ()) -> dict:
         """Return an extractive review. Explicit membership overrides automatic sizing."""
