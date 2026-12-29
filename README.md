@@ -135,3 +135,55 @@ means that every matched case has its required references. Partial means
 some cases were withheld. Insufficient evidence means all matched cases
 were withheld. No match means no configured topic matched. Existing board
 responses are unchanged unless callers opt into advice.
+
+## Local semantic analysis and speaker attribution
+
+Run from this checkout with Ollama on 127.0.0.1:11434 and an installed local
+model supporting structured JSON responses. The tested default is
+`qwen3.6:35b-a3b`. Select another installed model with `--model`.
+The fixed-rule `ask` command remains available without a model.
+
+```sh
+python3 -m brainforge.cli.main --catalog brains/jensen reason --expert jensen \
+  "¿Cómo saber si una inversión en aceleradores resolvería las esperas?"
+python3 -m brainforge.cli.main --catalog brains/jensen reason --expert jensen \
+  --signed-only "¿Qué limita la capacidad si el suministro eléctrico es fijo?"
+```
+
+To use speaker-specific evidence, first import the Lex Fridman and Dwarkesh
+Patel videos as described in the [inventory](brains/jensen/assets/research/README.md).
+Then fetch their published transcripts and inspect the coverage.
+
+```sh
+python3 -m examples.align_jensen
+python3 -m brainforge.cli.main --catalog brains/jensen speakers
+python3 -m brainforge.cli.main --catalog brains/jensen reason --expert jensen \
+  --speaker-only "¿Qué papel desempeña el ecosistema de desarrolladores en la adopción de CUDA?"
+```
+
+The alignment example downloads the pages from [Lex Fridman](https://lexfridman.com/jensen-huang-transcript/)
+and [Dwarkesh Patel](https://www.dwarkesh.com/p/jensen-huang) into the ignored
+local imports folder. It reuses those snapshots. The speaker command counts
+matched text spans, not utterances or unique claims. Matching requires at
+least nine consecutive normalized words unique within the publisher's
+transcript. The match stays inside one labeled passage and one caption window.
+The parser skips ambiguous overlaps and explicit speaker changes. Names are
+publisher labels, not voice identification. Unmatched material stays unverified.
+A link points to the start of the caption window. Character offsets address
+the matching text inside the normalized paragraph. The publisher turn number
+counts parsed text blocks. Local results may contain source excerpts.
+
+The model expands a question into English search terms. Word overlap selects
+up to eight aligned excerpts from distinct caption windows for the configured
+speaker. By default the model also sees integrity-checked editorial notes,
+including panel and third-party material. Use `--speaker-only` to restrict
+analysis to matched spans or `--signed-only` for signed-article notes.
+The application verifies reference IDs and asks the same model in a separate
+call to review the synthesis against the cited material. This is a fallible
+self-check. Read the sources before acting. Generated advice belongs to
+BrainForge. It does not express the speaker's endorsement.
+
+Callers should consume `basis`, `application`, `limitation` and `evidence`
+only on `generated`. The other outcomes are `insufficient_evidence` and
+`review_failed`. Service or configuration errors cause a nonzero CLI exit.
+No generated response is added to the knowledge base automatically.

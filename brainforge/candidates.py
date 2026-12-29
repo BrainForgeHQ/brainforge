@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 from brainforge.text import _tokens
+from brainforge.speakers import attributed
 from brainforge.importers.youtube_importer import fragments, load_asset
 
 
@@ -43,4 +44,13 @@ def candidates(root: Path, query: str, *, limit=5):
         if best:
             matches.append(best)
     matches.sort(key=lambda row: -len(row["matched"]))
-    return matches[:limit]
+    selected = matches[:limit]
+    if selected:
+        for span in attributed(root):
+            for item in selected:
+                start = item["offset"]
+                if (item["source"] == span["url"] and span["start"] <= start
+                        and start + len(item["candidate"].rstrip(".")) <= span["end"]):
+                    item.update(speaker=span["speaker"], publisher=span["publisher"],
+                                attribution="publisher_aligned")
+    return selected

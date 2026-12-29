@@ -1,6 +1,7 @@
 """Command line access to the local expert catalog."""
 
 import argparse
+from collections import Counter
 import json
 import re
 from pathlib import Path
@@ -9,6 +10,8 @@ from brainforge.advice import ask
 from brainforge.boards import Catalog
 from brainforge.candidates import candidates
 from brainforge.research import research
+from brainforge.semantic import reason
+from brainforge.speakers import attributed
 from brainforge.importers.youtube_importer import YouTubeImporter
 from brainforge.pipelines.youtube import forge_asset
 
@@ -39,6 +42,14 @@ def main(argv=None):
     forge.add_argument("--source", required=True)
     forge.add_argument("--language", default="en")
     forge.add_argument("--auto-captions", action="store_true")
+    commands.add_parser("speakers")
+    semantic = commands.add_parser("reason")
+    semantic.add_argument("question")
+    semantic.add_argument("--expert", required=True)
+    semantic.add_argument("--model", default="qwen3.6:35b-a3b")
+    sources = semantic.add_mutually_exclusive_group()
+    sources.add_argument("--signed-only", action="store_true")
+    sources.add_argument("--speaker-only", action="store_true")
     review = commands.add_parser("candidates")
     review.add_argument("query")
     review.add_argument("--limit", type=int, default=5)
@@ -65,9 +76,17 @@ def main(argv=None):
             print(json.dumps(_forge(args), ensure_ascii=False, indent=2))
             return
         if not args.catalog:
-            parser.error("--catalog is required for experts, ask, candidates, research and board")
+            parser.error("--catalog is required except for forge")
         catalog = Catalog(args.catalog)
-        if args.command == "candidates":
+        if args.command == "reason":
+            result = reason(catalog, args.expert, args.question, model=args.model,
+                            signed_only=args.signed_only, speaker_only=args.speaker_only)
+        elif args.command == "speakers":
+            segments = list(attributed(catalog.root))
+            result = {"matched_spans": Counter(s["speaker"] for s in segments),
+                      "windows_with_matches": len({s["url"] for s in segments}),
+                      "publishers": sorted({s["publisher"] for s in segments})}
+        elif args.command == "candidates":
             result = candidates(catalog.root, args.query, limit=args.limit)
         elif args.command == "ask":
             result = ask(catalog, args.expert, args.question, signed_only=args.signed_only)
