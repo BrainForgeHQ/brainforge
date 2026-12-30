@@ -526,16 +526,17 @@ function reviews() {
   };
 
   function show({org, items, meter}, credential) {
+    const rules = items.filter(r => r.channel === "extraction").length;
     const refs = items.filter(r => r.channel === "discovery").length;
     view.innerHTML = heading +
       `<div class="tools"><b>${esc(org)} · ${items.length} pendientes</b><button id="lockReview">Cerrar revisión</button></div>
-      <p class="intro">${refs} referencias bibliográficas · ${items.length - refs} notas de conocimiento</p>` +
+      <p class="intro">${refs} referencias bibliográficas · ${rules} modelos propuestos · ${items.length - refs - rules} notas</p>` +
       [...new Set(items.map(r => r.expert))].sort().map(id => {
         const rows = items.filter(r => r.expert === id);
         if (!rows.length) return "";
         return section((getExpert(id)?.name || id) + " · " + rows.length) +
           `<div class="list">${rows.map(r => `<button data-review="${r.id}">${portrait(id)}
-          <div><strong>${esc(r.payload.summary)}</strong><small>${r.channel === "discovery" ? "Referencia" : "Nota"} · ${esc(r.author)} · v${r.id}</small></div>
+          <div><strong>${esc(r.payload.summary)}</strong><small>${r.channel === "discovery" ? "Referencia" : r.channel === "extraction" ? (r.blocked ? "Modelo en espera" : "Modelo propuesto") : "Nota"} · ${esc(r.author)} · v${r.id}</small></div>
           ${icon("chev")}</button>`).join("")}</div>`;
       }).join("") + (!items.length ? '<p class="empty">No quedan propuestas pendientes.</p>' : "") +
       section("Consumo · " + meter.month + " UTC") +
@@ -547,17 +548,27 @@ function reviews() {
     view.querySelectorAll("[data-review]").forEach(btn => {
       btn.onclick = () => {
         const r = items.find(x => x.id === Number(btn.dataset.review));
+        const model = r.channel === "extraction" ? r.payload : null;
+        const labels = {new:"Posible regla nueva", supports:"Coincidencia", different_context:"Contexto diferente",
+          possible_contradiction:"Posible contradicción", missing_context:"Falta contexto"};
         const ref = r.channel === "discovery";
         modal(`<h2>${esc(getExpert(r.expert)?.name || r.expert)}</h2>
           <small>Versión ${r.id} · ${esc(r.author)} · ${esc(r.submitted)} UTC</small>
-          <h3>${ref ? "Referencia bibliográfica" : "Nota de conocimiento"}</h3>
+          <h3>${model ? "Modelo mental propuesto" : ref ? "Referencia bibliográfica" : "Nota de conocimiento"}</h3>
           ${noteLink({url:r.payload.locator, source:r.payload.locator, summary:r.payload.summary})}
           <p>${esc(r.payload.terms)}</p>
-          <p>${ref ? "La referencia solo sugerirá una lectura. Su título no sustentará respuestas." : "La nota aprobada podrá aparecer en consultas de tu organización."}</p>
+          ${model ? `<h3>${esc(labels[model.relation])} · referencia v${model.parent}</h3>
+          <p>${esc(model.reason)}</p>
+          ${model.baseline ? `<small>Regla del catálogo · ${esc(model.related)}</small><p>${esc(model.baseline)}</p>` : ""}
+          <h3>Prueba sugerida</h3><p>${esc(model.test)}</p>
+          <small>Localizador · ${esc(model.position)}</small><p>«${esc(model.anchor)}…»</p>
+          ${r.blocked ? problem(Error(r.blocked)) : "<p>Verifica la interpretación con el pasaje original antes de aprobar.</p>"}` :
+          `<p>${ref ? "La referencia solo sugerirá una lectura. Su título no sustentará respuestas." : "La nota aprobada podrá aparecer en consultas de tu organización."}</p>`}
           <label class="tick"><input type="checkbox" id="verified">Verifiqué la fuente y autorizo este uso.</label>
           <div class="tools"><button id="rejectSource">Descartar</button><button class="primary" id="acceptSource" disabled>Aprobar</button></div>
           <div id="reviewStatus"></div>`);
         const accept = $("acceptSource"), reject = $("rejectSource"), verified = $("verified");
+        verified.disabled = Boolean(r.blocked);
         verified.onchange = () => { accept.disabled = !verified.checked; };
         async function decide(approve) {
           if (approve && !verified.checked) return;

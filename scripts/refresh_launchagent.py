@@ -14,7 +14,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("operation", choices=["install", "remove"])
     parser.add_argument("--discover-credential", type=Path)
+    parser.add_argument("--learn", action="store_true")
     args = parser.parse_args()
+    if args.learn and not args.discover_credential:
+        parser.error("--learn requires --discover-credential")
     root = Path(__file__).resolve().parents[1]
     path = Path.home() / "Library/LaunchAgents" / (LABEL + ".plist")
     domain = f"gui/{os.getuid()}"
@@ -33,6 +36,8 @@ def main():
     if args.discover_credential:
         credential = args.discover_credential.resolve(strict=True)
         config["ProgramArguments"].extend(["--discover-credential", str(credential)])
+    if args.learn:
+        config["ProgramArguments"].append("--learn")
     with path.open("xb") as stream:
         plistlib.dump(config, stream)
     subprocess.run(["launchctl", "bootstrap", domain, str(path)], check=True)

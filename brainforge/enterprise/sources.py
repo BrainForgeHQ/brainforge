@@ -7,7 +7,7 @@ from urllib.error import HTTPError
 from http.client import HTTPException
 
 from brainforge.discovery import digest
-from . import store
+from . import store, learning
 
 INDEX = {
     "jensen": "https://blogs.nvidia.com/blog/author/jen-hsun-huang/",
@@ -71,6 +71,11 @@ def reference(expert, url, page):
     parser = Metadata()
     parser.feed(page)
     fields = parser.fields
+    if url == learning.INTERVIEWS[expert]:
+        if fields.get("canonical") != url or not learning.passages(expert, NAMES[expert], url, page):
+            return None
+        return dict(locator=url, terms="entrevista podcast " + NAMES[expert],
+                    summary="Entrevista de Lex Fridman · " + NAMES[expert], authorized=False)
     if fields.get("author") != NAMES[expert] or (fields.get("canonical") or fields.get("og:url", "")).rstrip("/") != url.rstrip("/"):
         return None
     title = fields.get("og:title", "")
@@ -88,7 +93,23 @@ def reference(expert, url, page):
     return dict(locator=url, terms=" ".join([title, *topics]), summary=summary, authorized=False)
 
 
-def discover(credential, read=fetch):
+def lecture(url, page, read):
+    parser = Metadata()
+    parser.feed(page)
+    title = parser.fields.get("og:title")
+    people = set(re.findall(r'href="(/people/[^"]+)"', page))
+    link = re.search(r'href="(/node/[0-9]+/printable/print)"[^>]*>Read Transcript</a>', page)
+    if (parser.fields.get("canonical") != url or not title or not link
+            or people != {"/people/jensen-huang"}):
+        return None, ""
+    transcript = read(learning.STANFORD + link[1])
+    if not learning.passages("jensen", NAMES["jensen"], url, transcript):
+        return None, ""
+    return dict(locator=url, terms="Stanford conferencia " + title, authorized=False,
+                summary="Stanford · " + title), transcript
+
+
+def discover(credential, read=fetch, *, extract=False):
     token = credential.read_text().strip()
     with store.session(token) as org:
         if org.role != "editor":
@@ -101,7 +122,7 @@ def discover(credential, read=fetch):
             urls = links(expert, read(INDEX[expert]))
         except (OSError, ValueError, HTTPException):
             counts["failed"] += 1
-            continue
+            urls = []
         with store.session(token) as org:
             org.require(expert)
             org.db.execute("CREATE TABLE IF NOT EXISTS crawl (expert TEXT PRIMARY KEY, cursor INTEGER)")
@@ -109,20 +130,53 @@ def discover(credential, read=fetch):
             offset = cursor[0] % len(urls) if cursor and urls else 0
             org.db.execute("INSERT OR REPLACE INTO crawl VALUES (?,?)",
                            (expert, offset + 20 if len(urls) > 20 else 0))
-        for url in (urls[offset:] + urls[:offset])[:20]:
+        selected = (urls[offset:] + urls[:offset])[:20]
+        if extract:
+            selected.insert(0, learning.INTERVIEWS[expert])
+            if expert == "jensen":
+                try:
+                    profile = read(learning.STANFORD + "/people/jensen-huang")
+                    clips = re.findall(r'href="(/av/[a-z0-9-]+)"', profile)
+                    if not clips:
+                        raise ValueError("Unknown Stanford layout")
+                    selected.extend(learning.STANFORD + clip for clip in list(dict.fromkeys(clips))[:4])
+                except (OSError, ValueError, HTTPException):
+                    counts["failed"] += 1
+        limited = set()
+        for url in selected:
+            host = url.split("/")[2]
+            if host in limited:
+                continue
             try:
-                note = reference(expert, url, read(url))
+                page = read(url)
+                if url.startswith(learning.STANFORD + "/av/"):
+                    note, page = lecture(url, page, read)
+                else:
+                    note = reference(expert, url, page)
                 if not note:
+                    if extract:
+                        with store.session(token) as org:
+                            org.require(expert)
+                            code = digest(url)[:24]
+                            if org.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='readings'").fetchone():
+                                org.db.execute("DELETE FROM readings WHERE expert=? AND source=?", (expert, "rule-" + code))
+                                org._withdraw_rules(expert, "web-" + code)
                     counts["skipped"] += 1
                     continue
                 with store.session(token) as org:
                     source = "web-" + digest(url)[:24]
                     result = org.stage(expert, source, note, channel="discovery")
                     counts[result["status"]] += 1
+                if extract:
+                    with store.session(token) as org:
+                        parent = org.db.execute("SELECT state FROM versions WHERE id=?", (result["id"],)).fetchone()
+                    if parent["state"] in ("approved", "pending"):
+                        outcome = learning.learn(token, expert, NAMES[expert], page, note, result["id"])
+                        counts[outcome] = counts.get(outcome, 0) + 1
             except HTTPError as error:
                 counts["failed"] += 1
                 if error.code in (403, 429):
-                    break
+                    limited.add(host)
             except (OSError, ValueError, HTTPException):
                 counts["failed"] += 1
     return report

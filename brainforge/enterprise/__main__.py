@@ -15,11 +15,13 @@ def execute(args):
     if args.command == "serve":
         return serve(args.port)
     if args.command == "refresh":
+        if args.learn and not args.discover_credential:
+            raise ValueError("--learn requires --discover-credential")
         result = refresh()
         if args.discover_credential:
             from .sources import discover
-            result["discovery"] = discover(args.discover_credential)
-            result["invalid"] += sum(v["failed"] for v in result["discovery"].values())
+            result["discovery"] = discover(args.discover_credential, extract=args.learn)
+            result["invalid"] += sum(v["failed"] + v.get("unreadable", 0) for v in result["discovery"].values())
         return result
     if args.command in {"create", "member"}:
         # Reserve the output path before mutating the database.
@@ -66,7 +68,9 @@ def main():
     parser = argparse.ArgumentParser(prog="python -m brainforge.enterprise")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("serve").add_argument("--port", type=int, default=8766)
-    commands.add_parser("refresh").add_argument("--discover-credential", type=Path)
+    refresh_parser = commands.add_parser("refresh")
+    refresh_parser.add_argument("--discover-credential", type=Path)
+    refresh_parser.add_argument("--learn", action="store_true")
     for name, fields in {
         "create": "org name", "member": "name role", "expert": "expert title",
         "grant": "name expert", "remove": "name expert", "revoke": "name",

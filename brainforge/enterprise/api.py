@@ -5,6 +5,7 @@ import json
 import sqlite3
 
 from .store import session, QuotaExceeded
+from .synthesis import consult
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -34,16 +35,18 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(400, {"error": "invalid_request"})
                 data = json.loads(self.rfile.read(length))
                 key = "experts" if self.path == "/v1/board" else "expert"
-                if not isinstance(data, dict) or set(data) - {key, "question", "signed_only"}:
+                allowed = {key, "question", "signed_only"}
+                if key == "experts":
+                    allowed.add("synthesize_board")
+                if not isinstance(data, dict) or set(data) - allowed:
                     raise ValueError("Invalid request")
             elif self.command != "GET" or self.path != "/v1/experts":
                 return self._send(404, {"error": "not_found"})
-            with session(auth[7:]) as org:
-                if self.command == "GET":
-                    result = {"experts": org.experts()}
-                else:
-                    method = org.board if key == "experts" else org.query
-                    result = method(data[key], data["question"], data.get("signed_only", False))
+            if self.path == "/v1/board":
+                result = consult(auth[7:], **data)
+            else:
+                with session(auth[7:]) as org:
+                    result = {"experts": org.experts()} if self.command == "GET" else org.query(**data)
         except QuotaExceeded:
             return self._send(429, {"error": "monthly_quota_exceeded"})
         except PermissionError:

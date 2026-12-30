@@ -265,3 +265,136 @@ def test_discovery_progress_and_failure(users, tmp_path):
     assert len(seen) == 20
     discover(key, read)
     assert len(seen) == 22
+
+
+def test_learning_review_and_invalidation(users, monkeypatch):
+    from brainforge.enterprise import learning
+    from brainforge.discovery import digest
+
+    owner, editor, reader = users
+    monkeypatch.setattr(learning, "rules", lambda expert: {"quality": "Compara la calidad."})
+    url = "https://www.aboutamazon.com/news/company-news/sample"
+    source = "web-" + digest(url)[:24]
+    note = dict(locator=url, authorized=False, terms="almacenes", summary="Manual")
+    page = '<div class="ArticlePage-articleBody"><p>' + "Sample warehouse inventory. " * 6 + "</p></div>"
+    with store.session(owner) as org:
+        org.add("bezos", "Bezos", documentary=True)
+        org.grant("ed", "bezos")
+        org.grant("api", "bezos")
+    with store.session(editor) as org:
+        parent = org.stage("bezos", source, note, channel="discovery")["id"]
+
+    def chat(model, prompt, data, fields):
+        if "passage" in fields:
+            return dict(passage=1, summary="Verifica el conteo.", terms="inventario", test="¿Coincide?")
+        return dict(grounded=True, category="decision_rule", relation="supports:quality", reason="Mismo criterio.")
+
+    def scan(content):
+        return learning.learn(editor, "bezos", "Test", content, note, parent, chat)
+
+    assert scan(page) == "proposed"
+    assert scan(page) == "cached"
+    with store.session(owner) as org:
+        ref, rule = org.queue()
+        assert "blocked" in rule
+        with pytest.raises(ValueError):
+            org.decide(rule["id"], rule["revision"], True)
+        org.decide(ref["id"], ref["revision"], True)
+        assert "blocked" not in org.queue()[0]
+        review(org)
+    with store.session(reader) as org:
+        assert org.query("bezos", "inventario")["patterns"][0]["related"] == "quality"
+        assert not org.query("bezos", "inventario", True)["patterns"]
+    assert scan(page.replace("Sample", "Changed")) == "proposed"
+    with store.session(reader) as org:
+        assert org.query("bezos", "inventario")["status"] == "insufficient_evidence"
+    with store.session(owner) as org:
+        review(org)
+        org.retire("bezos", source)
+        assert not org.query("bezos", "inventario")["patterns"]
+    assert scan(page) == "obsolete"
+
+
+@pytest.mark.parametrize("relation", ["possible_contradiction:quality", "missing_context"])
+def test_blocked_patterns(users, monkeypatch, relation):
+    from brainforge.enterprise import learning
+    from brainforge.discovery import digest
+
+    owner, editor, _ = users
+    monkeypatch.setattr(learning, "rules", lambda expert: {"quality": "Regla vigente"})
+    url = learning.INTERVIEWS["jensen"]
+    note = dict(locator=url, authorized=False, terms="inventario", summary="Referencia")
+    with store.session(editor) as org:
+        org.stage("ops", "manual", NOTE)
+    with store.session(owner) as org:
+        review(org)
+        org.add("jensen", "Huang", documentary=True)
+        org.grant("ed", "jensen")
+    with store.session(editor) as org:
+        parent = org.stage("jensen", "web-" + digest(url)[:24], note, channel="discovery")["id"]
+    with store.session(owner) as org:
+        review(org)
+
+    def chat(model, prompt, data, fields):
+        if "passage" in fields:
+            return dict(passage=1, summary="Regla incierta.", terms="ventas", test="¿Cómo medir?")
+        return dict(grounded=True, category="decision_rule", relation=relation, reason="Duda.")
+
+    def segment(name):
+        return (f'<div class="ts-segment"><span class="ts-name">{name}</span>(00:04:05)'
+                f'<span class="ts-text">{name} ' + "Test " * 30 + "</span></div>")
+
+    page = segment("Lex Fridman") + segment("") + segment("Jensen Huang")
+    rows = learning.passages("jensen", "Jensen Huang", url, page)
+    assert len(rows) == 1 and rows[0][1].startswith("Jensen Huang")
+    assert learning.learn(editor, "jensen", "Jensen Huang", page, note, parent, chat) == "blocked"
+    with store.session(owner) as org:
+        with pytest.raises(ValueError):
+            review(org)
+        assert org.query("ops", "inventario")["notes"]
+        review(org, False)
+
+
+def test_lecture_requires_single_speaker_and_source():
+    from brainforge.enterprise.sources import lecture
+    url = "https://stvp.stanford.edu/av/sample"
+    page = (f'<link rel="canonical" href="{url}"><meta property="og:title" content="Lecture">'
+            '<a href="/people/jensen-huang">Huang</a><a href="/node/12/printable/print">Read Transcript</a>')
+    transcript = '<div class="su-media-transcript"><p>' + 'Speech ' * 20 + f'</p></div><i>{url}</i>'
+    assert lecture(url, page, lambda path: transcript)[0]["locator"] == url
+    assert lecture(url, page + '<a href="/people/guest">', lambda path: transcript)[0] is None
+    assert lecture(url, page, lambda path: transcript.replace(url, "wrong"))[0] is None
+
+
+def test_board_synthesis_audit_and_live_permissions(users):
+    from brainforge.enterprise.synthesis import consult
+    owner, _, reader = users
+    with store.session(owner) as org:
+        for key in ("jensen", "bezos"):
+            org.add(key, key, documentary=True)
+            org.grant("api", key)
+    args = (reader, ["jensen", "bezos"], "Infraestructura y clientes", False, True)
+
+    def chat(model, prompt, data, fields):
+        if "tension" in fields:
+            assert len(data["checks"]) >= 2
+            return dict(tension="¿Divergen?")
+        return dict(approved=True, reason="Todas las pruebas son independientes.", failure="none")
+
+    assert consult(*args, chat=chat)["synthesis"]["status"] == "reviewed"
+
+    def fail(*params):
+        result = chat(*params)
+        if "approved" in result:
+            result["failure"] = "assumed_causal_link"
+        return result
+
+    assert consult(*args, chat=fail)["synthesis"] == {"status": "withheld"}
+
+    def revoke(*params):
+        with store.session(owner) as org:
+            org.grant("api", "jensen", False)
+        return chat(*params)
+
+    with pytest.raises(PermissionError):
+        consult(*args, chat=revoke)

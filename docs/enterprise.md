@@ -188,3 +188,61 @@ python3 -m brainforge.enterprise budget --limit 1000 --microusd 2000 --credentia
 
 Cada uso de budget reemplaza ambos valores. Omitir el límite permite consumo ilimitado
 y omitir la tarifa deja el costo sin estimar. Son los valores iniciales.
+
+## Extracción incremental con revisión
+
+Añade `--learn` a refresh o a la instalación del LaunchAgent junto con
+`--discover-credential`. Requiere Ollama local con el modelo qwen3.6:35b-a3b.
+La instalación personal usa este modo. Ejemplo de ejecución manual desde la raíz
+
+```sh
+python3 -m brainforge.enterprise refresh --discover-credential .brainforge/keys/discovery.editor --learn
+```
+
+Además de los artículos, el modo de aprendizaje consulta las entrevistas de Lex Fridman
+con [Bezos](https://lexfridman.com/jeff-bezos-transcript/) y
+[Huang](https://lexfridman.com/jensen-huang-transcript/), y hasta cuatro charlas del
+[perfil de Huang en Stanford](https://stvp.stanford.edu/people/jensen-huang).
+Solo utiliza turnos explícitamente identificados en esas entrevistas. En Stanford requiere
+un único ponente enlazado y una transcripción cuya URL de origen coincida. La cobertura
+depende de los formatos reconocidos. No es un rastreo general de podcasts o videos.
+
+El extractor muestrea hasta 16 pasajes de al menos 90 caracteres por documento y hasta
+750 caracteres por pasaje. Propone como máximo una regla por fuente. Una segunda llamada al
+mismo modelo contrasta la paráfrasis con el pasaje y el catálogo editorial del experto.
+Las etiquetas indican coincidencia, posible novedad, contexto diferente, posible contradicción
+o falta de contexto. No prueban que una persona haya cambiado de opinión. Los dos últimos
+casos no pueden aprobarse. Examina la procedencia y descarta las propuestas inadecuadas.
+
+La huella incluye los pasajes reconocidos, versión de referencia, reglas de comparación,
+instrucciones y nombre del modelo. Un cambio detectado invalida los derivados anteriores.
+Los errores de red se reintentan en el próximo ciclo sin interpretar la indisponibilidad
+como una retractación. Un artículo sin cambios se registra como cached. El registro
+empty significa que no se obtuvo una propuesta aceptable. No se guardan artículos
+completos en la base de la organización. Los localizadores § indican el bloque del
+analizador y los tiempos corresponden a la transcripción.
+
+En Studio aprueba primero la referencia y después, por separado, la interpretación.
+Revisa el pasaje, los límites y la pregunta de comprobación. Para retirar la fuente,
+usa retire con el identificador web- de la referencia. Esto también retira su modelo.
+Los identificadores rule- están reservados. Los modelos aprobados aparecen en patterns
+para temas coincidentes y aportan pruebas al board. Se excluyen con signed_only.
+El catálogo compartido se conserva.
+
+## Síntesis opcional del board
+
+POST /v1/board y ask_board aceptan el mismo parámetro opcional.
+
+```json
+{"experts":["jensen","bezos"],"question":"¿Qué medir antes de ampliar la infraestructura de IA para mejorar la experiencia de clientes?","synthesize_board":true}
+```
+
+El plan alterna las comprobaciones de los expertos, identifica perspectivas sin evidencia o
+sin prueba disponible y propone un criterio conjunto. La síntesis requiere cobertura de todos
+los participantes. Solo se envían a Ollama local el objetivo y hasta doce preguntas ordenadas.
+La regla de decisión y el experimento se construyen a partir del plan. Ollama propone una pregunta sobre posibles discrepancias y audita el conjunto en otra llamada. La salida reviewed es una simulación. No equivale
+a aprobación humana. Con withheld se omite el borrador, con unavailable falló el modelo
+local y con insufficient_evidence falta cobertura. En esos casos se conserva el plan base.
+El consumo de las consultas a expertos se registra antes de generar la síntesis, aunque
+la síntesis se retenga. Si cambian los permisos o resultados durante la generación, la
+respuesta se cancela. No se cobran unidades extra por la síntesis.

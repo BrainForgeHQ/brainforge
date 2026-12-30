@@ -181,7 +181,7 @@ class Workspace:
             raise PermissionError("Access denied")
         self.require(expert)
         slug(source)
-        if source.startswith("web-"):
+        if source.startswith(("web-", "rule-")):
             raise ValueError("Reserved source")
         path = inbox_path(self.org, expert, source)
         path.parent.mkdir(mode=0o700, exist_ok=True)
@@ -199,10 +199,12 @@ class Workspace:
         revision = digest([self.org, expert, source, data])
         last = self.db.execute("SELECT id,revision,state FROM versions WHERE expert=? AND source=? "
                                "ORDER BY id DESC LIMIT 1", (expert, source)).fetchone()
-        if last and last["revision"] == revision:
+        if last and last["revision"] == revision and last["state"] != "superseded":
             return {"id": last["id"], "status": "unchanged"}
         self.db.execute("UPDATE versions SET state='superseded' WHERE expert=? AND source=? "
                         "AND state='pending'", (expert, source))
+        if channel == "discovery":
+            self._withdraw_rules(expert, source)
         item = self.db.execute("INSERT INTO versions(expert,source,revision,payload,author,channel,state) "
                                "VALUES (?,?,?,?,?,?,'pending')",
                                (expert, source, revision, json.dumps(data, ensure_ascii=False), self.user, channel))
@@ -211,8 +213,19 @@ class Workspace:
 
     def queue(self):
         self.owner()
-        return [{**dict(row), "payload": json.loads(row["payload"])} for row in
-                self.db.execute("SELECT * FROM versions WHERE state='pending' ORDER BY id")]
+        from .learning import eligible, BLOCKED
+        items = []
+        for row in self.db.execute("SELECT * FROM versions WHERE state='pending' ORDER BY id"):
+            data = json.loads(row["payload"])
+            item = {**dict(row), "payload": data}
+            if row["channel"] == "extraction":
+                validate_channel(row["source"], row["channel"], data)
+                if data["relation"] in BLOCKED:
+                    item["blocked"] = "La comparación requiere más evidencia. No se puede publicar."
+                elif not eligible(self, row["expert"], row["source"], data):
+                    item["blocked"] = "Primero revisa y aprueba la referencia v" + str(data["parent"]) + "."
+            items.append(item)
+        return items
 
     def decide(self, item, revision, approve):
         self.owner()
@@ -229,6 +242,10 @@ class Workspace:
             if not author:
                 raise PermissionError("Inactive author")
             Workspace(self.db, self.org, row["author"], author["role"]).require(row["expert"])
+            if row["channel"] == "extraction":
+                from .learning import eligible
+                if not eligible(self, row["expert"], row["source"], json.loads(row["payload"])):
+                    raise ValueError("Falta aprobar la referencia vigente o resolver el conflicto.")
             if row["channel"] == "watch":
                 content = read_note(inbox_path(self.org, row["expert"], row["source"]))
                 if digest([self.org, row["expert"], row["source"], content]) != revision:
@@ -238,7 +255,14 @@ class Workspace:
         status = "approved" if approve else "rejected"
         self.db.execute("UPDATE versions SET state=?,reviewer=?,reviewed=CURRENT_TIMESTAMP WHERE id=?",
                         (status, self.user, item))
+        if not approve and row["channel"] == "discovery":
+            self._withdraw_rules(row["expert"], row["source"])
         self.log(status, row["expert"], str(item))
+
+    def _withdraw_rules(self, expert, source):
+        if source.startswith("web-"):
+            self.db.execute("UPDATE versions SET state='superseded' WHERE expert=? AND source=? "
+                            "AND state IN ('pending','approved')", (expert, "rule-" + source[4:]))
 
     def retire(self, expert, source):
         self.owner()
@@ -247,17 +271,26 @@ class Workspace:
         if not self.db.execute("UPDATE versions SET state='retired' WHERE expert=? AND source=? "
                                "AND state IN ('approved','pending')", (expert, source)).rowcount and not watched:
             raise ValueError("No active source")
+        self._withdraw_rules(expert, source)
         self.log("retire", expert, source)
 
     def query(self, expert, question, signed_only=False):
-        profile = self.require(expert)
+        self.require(expert)
         if (not isinstance(question, str) or not _tokens(question) or len(question) > 1200
                 or type(signed_only) is not bool):
             raise ValueError("Invalid question or filter")
         budget = self._meter()
         if budget["limit"] is not None and budget["used"] >= budget["limit"]:
             raise QuotaExceeded("Monthly expert quota reached")
-        result = {"references": [], "expert": expert, "guidance": [], "notes": [], "withheld": []}
+        result = self._evidence(expert, question, signed_only)
+        self.log("ask", expert, result["status"])
+        self.db.execute("INSERT INTO charges(actor,expert,microusd) VALUES (?,?,?)",
+                        (self.user, expert, budget["rate"]))
+        return result
+
+    def _evidence(self, expert, question, signed_only):
+        profile = self.require(expert)
+        result = {"patterns": [], "references": [], "expert": expert, "guidance": [], "notes": [], "withheld": []}
         if profile["catalog"]:
             catalog = Catalog(Path("brains") / expert)
             answer = ask(catalog, expert, question, signed_only=signed_only)
@@ -280,19 +313,24 @@ class Workspace:
                 if digest([self.org, expert, row["source"], data]) != row["revision"]:
                     raise ValueError("Invalid source revision")
                 score = len(_tokens(data["terms"]) & _tokens(question))
-                if score:
+                if score and row["channel"] == "extraction":
+                    from .learning import eligible
+                    if eligible(self, expert, row["source"], data):
+                        matches.append((score, row["id"], {
+                            "kind": "reviewed_pattern", "version": row["id"], "revision": row["revision"],
+                            **{k: data[k] for k in ("summary", "locator", "test", "position", "relation", "related")}
+                        }))
+                elif score:
                     matches.append((score, row["id"], {"source": row["source"], "version": row["id"],
                                     "revision": row["revision"], "locator": data["locator"],
                                     "summary": data["summary"], "kind": "reference" if row["channel"] == "discovery" else "organization_note"}))
             for _, _, note in sorted(matches, reverse=True):
-                bucket = result["references" if note["kind"] == "reference" else "notes"]
+                bucket = result[{"reference": "references", "reviewed_pattern": "patterns",
+                                 "organization_note": "notes"}[note["kind"]]]
                 if len(bucket) < 5:
                     bucket.append(note)
-        supported = result["guidance"] or result["notes"]
+        supported = result["guidance"] or result["notes"] or result["patterns"]
         result["status"] = ("partial" if result["withheld"] else "supported") if supported else "insufficient_evidence"
-        self.log("ask", expert, result["status"])
-        self.db.execute("INSERT INTO charges(actor,expert,microusd) VALUES (?,?,?)",
-                        (self.user, expert, budget["rate"]))
         return result
 
     def board(self, experts, question, signed_only=False):
@@ -307,9 +345,24 @@ class Workspace:
         positions = [self.query(e, question, signed_only) for e in experts]
         tests = [{"expert": pos["expert"], "case": case["case"], "test": case["test"]}
                  for pos in positions for case in pos["guidance"]]
+        tests.extend({"expert": pos["expert"], "case": "pattern-" + str(pattern["version"]),
+                      "test": pattern["test"]} for pos in positions for pattern in pos["patterns"])
         statuses = {p["status"] for p in positions}
+        missing = [p["expert"] for p in positions if p["status"] != "supported"]
+        coverage = {t["expert"] for t in tests}
+        # Interleave one check per expert before adding secondary checks.
+        groups = [[i for i, test in enumerate(tests) if test["expert"] == e] for e in experts]
+        order = [g[i] for i in range(max(map(len, groups))) for g in groups if i < len(g)]
+        plan = {"check_order": order, "incomplete": missing,
+                "without_tests": [e for e in experts if e not in coverage],
+                "action": "collect_evidence" if missing or len(coverage) < len(experts) else "compare_checks"}
         self.log("board", detail=str(len(positions)))
-        return {"positions": positions, "checks": tests,
+        plan["decision_rule"] = (
+            "Completa la evidencia pendiente antes de recomendar una acción."
+            if plan["action"] == "collect_evidence" else
+            "Define un criterio de éxito por comprobación. Compara el mismo caso antes y después "
+            "del piloto. Si los resultados divergen, investiga la diferencia antes de ampliar.")
+        return {"positions": positions, "checks": tests, "plan": plan,
                 "status": next(iter(statuses)) if len(statuses) == 1 else "partial"}
 
     def _meter(self):
@@ -348,6 +401,11 @@ class Workspace:
 
 
 def validate_channel(source, channel, data):
+    if channel == "extraction":
+        from .learning import validate as validate_extraction
+        return validate_extraction(source, data)
+    if source.startswith("rule-"):
+        raise ValueError("Reserved source")
     discovery = channel == "discovery"
     if channel not in {"discovery", "watch", "manual"} or discovery != source.startswith("web-"):
         raise ValueError("Invalid source channel")
