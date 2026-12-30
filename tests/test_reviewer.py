@@ -226,3 +226,90 @@ def test_revision_uses_feedback_and_stops_after_two_attempts():
     result = correction.propose(original, {"reason": "Falta alcance."}, "Example.", {"quality": "Calidad"}, retry)
     assert calls == [correction.PROMPT, correction.RETRY]
     assert result["status"] == "draft" and result["summary"] == "Compara el conteo."
+
+
+def test_complementary_evidence_is_versioned_private_and_advisory(workspace, tmp_path, monkeypatch):
+    import json
+    from brainforge.enterprise import correction, evidence
+    owner, editor, reader, docs, _ = workspace
+
+    def challenged(model, prompt, data, fields):
+        if "summary" in fields:
+            return dict(summary="Siempre cuenta.", test="¿Qué medir?")
+        if "unsupported" in fields:
+            return {"unsupported": "Siempre"}
+        return chat(model, prompt, data, fields)
+
+    reviewer.review(editor, "bezos", docs, challenged)
+    correction.correct(editor, "bezos", docs, chat=challenged)
+    with store.session(owner) as org:
+        before = org.queue()[-1]
+    data = before["payload"]
+    url = data["locator"]
+    position, origin = docs[url][1][0]
+    extra = "The second document adds context."
+    case = dict(expert="bezos", url=url, position=position, origin_hash=digest(origin),
+                proposal_hash=evidence.proposal_hash(data), scope="Alcance", limit="Límite",
+                sources=[dict(url=evidence.LETTER, title="Carta", hash=digest(extra), finding="Contexto")])
+    manifest = tmp_path / "evidence.json"
+    monkeypatch.setattr(evidence, "FILE", manifest)
+    manifest.write_text(json.dumps([case]))
+    assert evidence.lookup(evidence.case_index(), "bezos", dict(data, test="¿Otra pregunta?")) is None
+    assert evidence.lookup(evidence.case_index(), "jensen", data) is None
+
+    def read(target):
+        assert target == evidence.LETTER
+        return (f'<link rel="canonical" href="{target}"><div class="ArticlePage-articleBody">'
+                f'<p>{extra}</p><p>Jeffrey P. Bezos</p><p>Unsigned material</p></div>')
+
+    assert evidence.external_rows("bezos", read) == [("§1", extra)]
+    with pytest.raises(PermissionError):
+        evidence.supplement(reader, "bezos", docs, read)
+    assert evidence.supplement(editor, "bezos", docs, read)["matched"] == 1
+    with store.session(owner) as org:
+        after = org.queue()[-1]
+        assert after["revision"] == before["revision"] and after["state"] == "pending"
+        assert after["assessment"]["supplement"]["links"][0]["same_source"] is False
+        assert after["assessment"]["correction"]["status"] == "withheld"
+        assert after["blocked"]
+        manifest.write_text(json.dumps([dict(case, limit="Different")]))
+        assert "supplement" not in org.queue()[-1]["assessment"]
+        manifest.write_text("[]")
+        assert "supplement" not in org.queue()[-1]["assessment"]
+        manifest.write_text(json.dumps([case]))
+    with store.session(reader) as org:
+        assert "supplement" not in str(org.query("bezos", "inventario"))
+    changed = lambda target: read(target).replace(extra, "Changed")
+    assert evidence.supplement(editor, "bezos", docs, changed)["unverified"] == 1
+    with store.session(owner) as org:
+        assert "scope" not in org.queue()[-1]["assessment"]["supplement"]
+
+    def offline(target):
+        raise TimeoutError()
+
+    result = evidence.supplement(editor, "bezos", docs, offline)
+    assert result["unverified"] == result["failed"] == 1
+
+    def revoke(target):
+        with store.session(owner) as org:
+            org.revoke("scout")
+        return read(target)
+
+    with pytest.raises(PermissionError):
+        evidence.supplement(editor, "bezos", docs, revoke)
+
+
+def test_complementary_match_requires_distinct_publication_and_unique_passage():
+    from brainforge.enterprise import evidence
+    first, other = "https://example.com/a", "https://example.com/b"
+    ref = dict(url=first, title="Local", hash=digest("Nearby"), finding="Contexto")
+    case = dict(url=first, position="§1", scope="Alcance", limit="Límite", sources=[ref])
+    pool = {first: [("§2", "Nearby")], other: [("§1", "Other")]}
+    assert evidence.match(case, pool)["status"] == "unverified"
+    case["sources"].append(dict(ref, url=other, hash=digest("Other")))
+    assert evidence.match(case, pool)["status"] == "matched"
+    pool[other].append(("§2", "Other"))
+    assert evidence.match(case, pool)["status"] == "unverified"
+    pool[other].pop()
+    case["position"] = "§2"
+    assert evidence.match(case, pool)["status"] == "unverified"

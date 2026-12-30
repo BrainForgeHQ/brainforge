@@ -303,3 +303,37 @@ En el registro de la tarea, correction distingue los borradores disponibles (dra
 las propuestas retenidas (withheld), la ausencia de una alternativa válida (abstained),
 los resultados reutilizados (cached), los cambios durante la generación (obsolete) y
 los fallos técnicos (failed). Un fallo técnico se reintenta en el siguiente ciclo.
+
+## Contrastar una propuesta retenida
+
+En **Revisión de fuentes → Con evidencia**, abre una propuesta y despliega los pasajes.
+Cada ficha indica qué parte de la formulación tiene respaldo y qué parte sigue en duda.
+El tiempo identifica la intervención en una entrevista, § indica un bloque del analizador
+y ¶ cuenta los turnos de ambos hablantes en la transcripción de Dwarkesh Patel.
+El enlace intenta localizar el inicio del pasaje en la página original. Varios pasajes de
+una misma entrevista cuentan como una sola publicación. Escuchar al mismo experto en otra
+fecha aporta contexto, pero no demuestra que una regla sea universal.
+
+La primera selección editorial cubre cuatro casos.
+
+| Caso | Interpretación acotada | Pasajes consultados |
+| --- | --- | --- |
+| Bezos y las métricas | Comprobar si el indicador sigue representando el objetivo al cambiar el contexto. No se especifica una cadencia. | [Lex Fridman, 01:27:41](https://lexfridman.com/jeff-bezos-transcript/) y [carta de 2016, §12](https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders) |
+| Huang y la simplificación | La descripción de Musk y el método de diseño de Huang requieren atribuciones separadas. Un buen razonamiento inicial puede conducir a una solución equivocada. | [Lex Fridman, 00:57:09](https://lexfridman.com/jensen-huang-transcript/) y [Dwarkesh Patel, ¶105](https://www.dwarkesh.com/p/jensen-huang) |
+| Huang y la aceleración | Identificar qué operaciones paralelas se pueden trasladar a una GPU. El ejemplo no determina la arquitectura de todas las demás cargas. | [NVIDIA, §11](https://blogs.nvidia.com/blog/accelerating-ai-artificial-intelligence-gpus/) y [Dwarkesh Patel, ¶47 y ¶280](https://www.dwarkesh.com/p/jensen-huang) |
+| Huang y la ambigüedad | Huang sí asocia liderazgo y tolerancia a la incertidumbre. Sus ejemplos también incluyen planificación anticipada. | [Stanford, §9](https://stvp.stanford.edu/av/comfort-ambiguity), [Dwarkesh Patel, ¶22](https://www.dwarkesh.com/p/jensen-huang) y [Lex Fridman, 02:06:51](https://lexfridman.com/jensen-huang-transcript/) |
+
+El ciclo con `--learn` comprueba las fichas de `brainforge/enterprise/evidence.json`
+contra las fuentes públicas. Los textos y su interpretación se seleccionaron durante la
+investigación. La verificación automática compara las huellas de los pasajes y la formulación
+concreta. No busca libremente en internet a partir de preguntas o datos de la organización.
+Las dos consultas adicionales usan direcciones fijas. Para Amazon se verifica la firma
+de la carta publicada por su equipo editorial. Para la entrevista de Patel solo se usan
+turnos identificados como intervenciones de Huang.
+
+En el registro, `supplement.matched` cuenta fichas cuyos pasajes coincidieron, sin otorgar
+aprobación. Si falta uno o cambia su contenido, la ficha queda como `unverified` y se
+oculta la conclusión. Un error de descarga adicional incrementa `failed`. Una propuesta
+modificada durante la comprobación se cuenta como `obsolete`. Cuando el original queda
+fuera del lote se conserva la última fecha de verificación. Los comentarios solo se
+muestran al responsable y no cambian el texto original ni se usan en respuestas de expertos.

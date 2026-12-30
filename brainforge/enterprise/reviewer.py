@@ -36,8 +36,10 @@ def assessments(org):
     org.owner()
     if not org.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='assessments'").fetchone():
         return {}
+    from . import evidence
+    index = None
     results, hashes = {}, {}
-    for row in org.db.execute("SELECT a.*,v.expert FROM assessments a JOIN versions v ON v.id=a.version "
+    for row in org.db.execute("SELECT a.*,v.expert,v.payload FROM assessments a JOIN versions v ON v.id=a.version "
                               "WHERE v.state='pending'"):
         result = json.loads(row["result"])
         if result.get("model"):
@@ -45,6 +47,12 @@ def assessments(org):
                 hashes[row["expert"]] = digest(learning.rules(row["expert"]))
             if result.get("catalog_hash") != hashes[row["expert"]]:
                 result = dict(priority="attention", reason="El catálogo cambió. Espera la próxima revisión.")
+        if "supplement" in result:
+            if index is None:
+                index = evidence.case_index()
+            case = evidence.lookup(index, row["expert"], json.loads(row["payload"]))
+            if not case or result["supplement"].get("case_hash") != digest(case):
+                del result["supplement"]
         results[row["version"], row["revision"]] = dict(result, checked=row["checked"])
     return results
 

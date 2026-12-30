@@ -535,6 +535,26 @@ function reviews() {
     context:"Otro contexto", conflict:"Posible contradicción", actionable:"Comprobable",
     vague:"Poco concreta", sufficient:"Suficiente", insufficient:"Insuficiente"};
 
+  function supplement(report) {
+    if (!report) return "";
+    if (report.status !== "matched")
+      return '<section class="assessment"><h3>Evidencia pendiente de verificación</h3><p>Algún pasaje cambió o no se pudo recuperar. Revisa la fuente original.</p></section>';
+    const links = report.links.map(link => {
+      const label = esc(link.title) + " · " + esc(link.position);
+      const source = /^https:\/\//.test(link.url)
+        ? `<a href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`
+        : label;
+      return `<li><small>${link.same_source ? "Misma publicación" : "Otra publicación"}</small>
+        ${source}<p>${esc(link.finding)}</p></li>`;
+    }).join("");
+    return `<section class="assessment">
+      <small>Evidencia revisada · ${esc(report.checked.slice(0, 10))}</small>
+      <h3>Evidencia complementaria</h3><p>${esc(report.scope)}</p>
+      <b>Límite de la propuesta</b><p>${esc(report.limit)}</p>
+      <details><summary>Consultar ${report.links.length} pasajes</summary><ol>${links}</ol></details>
+      <small>La decisión se aplica a la propuesta original.</small></section>`;
+  }
+
   function correction(a) {
     const c = a.correction;
     if (!c) return "";
@@ -560,8 +580,14 @@ function reviews() {
 
   function show(state, credential, filter = "all") {
     const {org, items, meter} = state;
-    const filters = {all:"Todas", attention:"Atención", models:"Modelos", drafts:"Alternativas", novel:"Novedades", local:"Manuales"};
-    const matches = key => items.filter(r => key === "all" || (key === "models" ? r.channel === "extraction" : key === "drafts" ? r.assessment?.correction?.status === "draft" : priority(r) === key));
+    const filters = {all:"Todas", attention:"Atención", models:"Modelos", evidence:"Con evidencia", drafts:"Alternativas", novel:"Novedades", local:"Manuales"};
+    const matches = key => items.filter(r => {
+      if (key === "all") return true;
+      if (key === "models") return r.channel === "extraction";
+      if (key === "drafts") return r.assessment?.correction?.status === "draft";
+      if (key === "evidence") return r.assessment?.supplement?.status === "matched";
+      return priority(r) === key;
+    });
     if (!matches(filter).length) filter = "all";
     const rank = r => Object.keys(priorities).indexOf(priority(r));
     const visible = matches(filter).sort((a,b) => rank(a)-rank(b));
@@ -601,6 +627,7 @@ function reviews() {
           <h3>${model ? "Modelo mental propuesto" : ref ? "Referencia bibliográfica" : "Nota de conocimiento"}</h3>
           ${noteLink({url:r.payload.locator, source:r.payload.locator, summary:r.payload.summary})}
           <p>${esc(r.payload.terms)}</p>
+          ${supplement(r.assessment?.supplement)}
           ${assessment(r)}
           ${model ? `<h3>${esc(labels[model.relation])} · referencia v${model.parent}</h3>
           <p>${esc(model.reason)}</p>
@@ -610,7 +637,7 @@ function reviews() {
           ${r.blocked ? problem(Error(r.blocked)) : "<p>Verifica la interpretación con el pasaje original antes de aprobar.</p>"}` :
           `<p>${ref ? "La referencia solo sugerirá una lectura. Su título no sustentará respuestas." : "La nota aprobada podrá aparecer en consultas de tu organización."}</p>`}
           <label class="tick"><input type="checkbox" id="verified">Verifiqué la fuente y autorizo este uso.</label>
-          <div class="tools"><button id="rejectSource">Descartar</button><button class="primary" id="acceptSource" disabled>${r.assessment?.correction?.status === "draft" ? "Aprobar original" : "Aprobar"}</button></div>
+          <div class="tools"><button id="rejectSource">Descartar</button><button class="primary" id="acceptSource" disabled>${r.assessment?.supplement || r.assessment?.correction?.status === "draft" ? "Aprobar original" : "Aprobar"}</button></div>
           <div id="reviewStatus"></div>`);
         const accept = $("acceptSource"), reject = $("rejectSource"), verified = $("verified");
         verified.disabled = Boolean(r.blocked);

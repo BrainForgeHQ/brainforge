@@ -188,5 +188,7 @@ def discover(credential, read=fetch, *, extract=False):
             counts["review"] = review(token, expert, documents, attempted=attempted)
             from .correction import correct
             counts["correction"] = correct(token, expert, documents)
-            counts["failed"] += counts["review"]["failed"] + counts["correction"]["failed"]
+            from .evidence import supplement
+            counts["supplement"] = supplement(token, expert, documents, read)
+            counts["failed"] += sum(counts[step]["failed"] for step in ("review", "correction", "supplement"))
     return report

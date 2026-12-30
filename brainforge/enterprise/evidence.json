@@ -1,0 +1,107 @@
+[
+  {
+    "expert": "bezos",
+    "url": "https://lexfridman.com/jeff-bezos-transcript/",
+    "position": "01:26:04",
+    "origin_hash": "2b5b6245bd10279d310cab7f7ca72345144ee36cf6f491e102a5661779b4214f",
+    "scope": "Cuando cambia el contexto, conviene comprobar si el indicador sigue representando lo que importa al cliente.",
+    "limit": "Bezos pide mantener una actitud crítica. No prescribe una frecuencia de auditoría ni sostiene que toda métrica antigua distorsione las decisiones.",
+    "sources": [
+      {
+        "url": "https://lexfridman.com/jeff-bezos-transcript/",
+        "hash": "471c5326db7ab11575bb1114cdc9d2db39e2965e6e4fb85e4c9257043110ed3c",
+        "title": "Lex Fridman · Jeff Bezos",
+        "finding": "Bezos advierte del riesgo de gestionar con métricas cuya finalidad o vigencia se desconoce."
+      },
+      {
+        "url": "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders",
+        "hash": "ab47cf555e32b239324c7c69cfa237fa0f262750f5a0807a89d5a358edaea16d",
+        "title": "Amazon · Carta de 2016",
+        "finding": "En la carta firmada, Bezos explica por qué un porcentaje de satisfacción puede resultar engañoso al diseñar productos."
+      }
+    ],
+    "proposal_hash": "18b0e84ae9e7152fcbf7945e4a71fa4a86d8db705c6eef5254992583045d1618"
+  },
+  {
+    "expert": "jensen",
+    "url": "https://lexfridman.com/jensen-huang-transcript/",
+    "position": "00:53:15",
+    "origin_hash": "f8e35577ac4f4147b90476a7e4580d1db9b7fffeb14fdd1ee292e59a8bd31b73",
+    "scope": "Huang atribuye las preguntas sobre necesidad, método y duración a Elon Musk. Al hablar de su propio trabajo, describe cómo compara los límites de cada objetivo antes de decidir qué sacrificar.",
+    "limit": "El diseño por principios básicos no garantiza conservar todas las capacidades ni alcanzar un mínimo óptimo.",
+    "sources": [
+      {
+        "url": "https://lexfridman.com/jensen-huang-transcript/",
+        "hash": "489adbe28c479cf0bdfc6d9578915f08b4ace33bef4e0feb1b24e38c20d95d34",
+        "title": "Lex Fridman · Jensen Huang",
+        "finding": "Al combinar costo, latencia y rendimiento, Huang reconoce que es necesario hacer concesiones."
+      },
+      {
+        "url": "https://www.dwarkesh.com/p/jensen-huang",
+        "hash": "580df100bad22a5163983320535dc795e3ed66c1686195c1effb50f5a753cc34",
+        "title": "Dwarkesh Patel · Jensen Huang",
+        "finding": "Huang recuerda que NVIDIA llegó a una arquitectura gráfica equivocada aun partiendo de principios que consideraba sólidos."
+      }
+    ],
+    "proposal_hash": "fbdc20a3e689554ada73c2baf4a9f96915c5b0fcbb1541185db5f8dddfb28194"
+  },
+  {
+    "expert": "jensen",
+    "url": "https://blogs.nvidia.com/blog/accelerating-ai-artificial-intelligence-gpus/",
+    "position": "§10",
+    "origin_hash": "f1d990d786c9669532a4eb0959898ca3eb88b2124f2002ac9ceb1d00855601ae",
+    "scope": "En cargas paralelizables, como el entrenamiento de redes profundas, Huang describe trasladar a la GPU las partes adecuadas del trabajo de la CPU.",
+    "limit": "El resto de la carga requiere evaluación propia. No hay base para recomendar una arquitectura secuencial en todos los demás casos.",
+    "sources": [
+      {
+        "url": "https://blogs.nvidia.com/blog/accelerating-ai-artificial-intelligence-gpus/",
+        "hash": "69a8a0621e5fc41c29b244d3e3ea9d4b3fda91d914fd35a960e1afc1d62179fe",
+        "title": "NVIDIA · Accelerating AI with GPUs",
+        "finding": "El ejemplo de rendimiento trata del entrenamiento paralelo de redes profundas."
+      },
+      {
+        "url": "https://www.dwarkesh.com/p/jensen-huang",
+        "hash": "e69c78ea59df14e04efef331440c46fd552ada0a22dee4c41694c94147cfe6ed",
+        "title": "Dwarkesh Patel · Jensen Huang",
+        "finding": "Huang describe la CPU y la GPU trabajando juntas mediante la transferencia de algoritmos concretos."
+      },
+      {
+        "url": "https://www.dwarkesh.com/p/jensen-huang",
+        "hash": "80edf3268bbb47411ce89725735817ed12c5d01dac799725a94825da56166507",
+        "title": "Dwarkesh Patel · Jensen Huang",
+        "finding": "En modelos distribuidos, Huang también destaca el papel del software y de los núcleos de CUDA."
+      }
+    ],
+    "proposal_hash": "979795410ba466b5319c36d91418c4b0c1974f37e2f948f51f42fe3c12681af9"
+  },
+  {
+    "expert": "jensen",
+    "url": "https://stvp.stanford.edu/av/comfort-ambiguity",
+    "position": "§5",
+    "origin_hash": "6aca89ba72f4619075a7cf14484189ddb96fcc3dd7e8ee57ee403dcb83d8dbce",
+    "scope": "Huang considera valioso que quien dirige pueda explorar una oportunidad incierta. En su propia gestión también anticipa necesidades de capacidad.",
+    "limit": "El cierre de la charla matiza la alerta inicial del agente. Tolerar la ambigüedad sí es una recomendación de Huang. Abandonar los presupuestos o los plazos no se desprende de ella.",
+    "sources": [
+      {
+        "url": "https://stvp.stanford.edu/av/comfort-ambiguity",
+        "hash": "602203c08f957647263313142d38fe62839d4a2a98aee666e2b0849a1ed52a82",
+        "title": "Stanford · Comfort in Ambiguity",
+        "finding": "Al cerrar la charla, Huang vincula expresamente la tolerancia a la ambigüedad con los directores ejecutivos que considera exitosos.",
+        "transcript": "https://stvp.stanford.edu/node/12971/printable/print"
+      },
+      {
+        "url": "https://www.dwarkesh.com/p/jensen-huang",
+        "hash": "bf0f1b95d1eea0b93f86064065aa30cea4663f5dbd924ef8468419c1b8508281",
+        "title": "Dwarkesh Patel · Jensen Huang",
+        "finding": "Huang describe inversiones para anticipar cuellos de botella en la cadena de suministro con años de antelación."
+      },
+      {
+        "url": "https://lexfridman.com/jensen-huang-transcript/",
+        "hash": "d0303ac71f4d647abeb273d44079475d118895dfc4a053468eb897652d2fd74c",
+        "title": "Lex Fridman · Jensen Huang",
+        "finding": "Ante la incertidumbre, Huang separa lo que puede controlar de aquello sobre lo que no puede actuar."
+      }
+    ],
+    "proposal_hash": "2414bb5d5dc2158e5788f660656545ce41823fecf2738eac24bc85c4d3006e00"
+  }
+]
