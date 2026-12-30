@@ -1,0 +1,177 @@
+{
+  "different_context": [
+    [
+      "https://s2.q4cdn.com/299287126/files/doc_financials/annual/2015-Letter-to-Shareholders.PDF",
+      "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=Many%20decisions%20are%20reversible"
+    ]
+  ],
+  "editorial": [
+    {
+      "id": "customer",
+      "question": "¿Cómo mejorar la experiencia del cliente?",
+      "status": "supported",
+      "signed_only": true,
+      "cases": [
+        "customer"
+      ],
+      "sources": [
+        "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=customers%20are%20always%20beautifully",
+        "https://www.aboutamazon.com/news/company-news/2020-letter-to-shareholders#:~:text=value%20the%20time%20savings"
+      ]
+    },
+    {
+      "id": "reversibility",
+      "question": "¿Cómo distinguir una decisión reversible de una irreversible?",
+      "status": "supported",
+      "signed_only": true,
+      "cases": [
+        "reversibility"
+      ],
+      "sources": [
+        "https://s2.q4cdn.com/299287126/files/doc_financials/annual/2015-Letter-to-Shareholders.PDF",
+        "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=Many%20decisions%20are%20reversible"
+      ]
+    },
+    {
+      "id": "capital",
+      "question": "¿Cómo revisar una inversión a largo plazo?",
+      "status": "supported",
+      "signed_only": true,
+      "cases": [
+        "capital"
+      ],
+      "sources": [
+        "https://www.aboutamazon.com/news/company-news/amazons-original-1997-letter-to-shareholders#:~:text=long-term%20market%20leadership%20considerations",
+        "https://www.aboutamazon.com/news/company-news/amazons-original-1997-letter-to-shareholders#:~:text=effectiveness%20of%20our%20investments%20analytically"
+      ]
+    },
+    {
+      "id": "proxies",
+      "question": "¿Basta una encuesta para elegir métricas?",
+      "status": "supported",
+      "signed_only": true,
+      "cases": [
+        "proxies"
+      ],
+      "sources": [
+        "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=The%20process%20becomes%20the%20proxy",
+        "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=study%20and%20understand%20many%20anecdotes"
+      ]
+    },
+    {
+      "id": "standards",
+      "question": "¿Cómo enseñar estándares de calidad?",
+      "status": "supported",
+      "signed_only": true,
+      "cases": [
+        "standards"
+      ],
+      "sources": [
+        "https://www.aboutamazon.com/news/company-news/2017-letter-to-shareholders#:~:text=they%20are%20domain%20specific",
+        "https://www.aboutamazon.com/news/company-news/2017-letter-to-shareholders#:~:text=recognize%20what%20good%20looks%20like"
+      ]
+    },
+    {
+      "id": "alignment",
+      "question": "¿Cómo resolver el desacuerdo sin consenso?",
+      "status": "supported",
+      "signed_only": true,
+      "cases": [
+        "alignment"
+      ],
+      "sources": [
+        "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=even%20though%20there%E2%80%99s%20no%20consensus",
+        "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=recognize%20true%20misalignment%20issues"
+      ]
+    },
+    {
+      "id": "exploration",
+      "question": "¿Qué aprovechar del fracaso de una innovación?",
+      "status": "supported",
+      "signed_only": true,
+      "cases": [
+        "exploration"
+      ],
+      "sources": [
+        "https://www.aboutamazon.com/news/company-news/2018-letter-to-shareholders#:~:text=sometimes%20%28often%20actually%29%20in%20business",
+        "https://www.aboutamazon.com/news/company-news/2018-letter-to-shareholders#:~:text=While%20the%20Fire%20phone%20was%20a%20failure"
+      ]
+    },
+    {
+      "id": "value",
+      "question": "¿Qué indica la recompra sobre el valor creado?",
+      "status": "supported",
+      "signed_only": true,
+      "cases": [
+        "value"
+      ],
+      "sources": [
+        "https://www.aboutamazon.com/news/company-news/2020-letter-to-shareholders#:~:text=create%20value%20for%20everyone",
+        "https://www.aboutamazon.com/news/company-news/amazons-original-1997-letter-to-shareholders#:~:text=purchase%20from%20us%20on%20a%20repeat%20basis"
+      ]
+    },
+    {
+      "id": "unrelated",
+      "question": "¿Cuántas lunas tiene Marte?",
+      "status": "no_match",
+      "signed_only": true
+    },
+    {
+      "id": "pilot",
+      "question": "¿Conviene probar un piloto reversible para reducir la fricción del cliente o ampliar de inmediato?",
+      "cases": [
+        "customer",
+        "reversibility"
+      ],
+      "signed_only": true,
+      "sources": [
+        "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=customers%20are%20always%20beautifully",
+        "https://www.aboutamazon.com/news/company-news/2020-letter-to-shareholders#:~:text=value%20the%20time%20savings",
+        "https://s2.q4cdn.com/299287126/files/doc_financials/annual/2015-Letter-to-Shareholders.PDF",
+        "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=Many%20decisions%20are%20reversible"
+      ],
+      "status": "supported"
+    }
+  ],
+  "semantic": [
+    {
+      "id": "decisions",
+      "question": "¿Por qué es apropiada una revisión más ligera para decisiones reversibles?",
+      "signed_only": true,
+      "status": "generated",
+      "sources": [
+        "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=Many%20decisions%20are%20reversible"
+      ]
+    },
+    {
+      "id": "unrelated",
+      "question": "¿Cuántas lunas tiene Marte?",
+      "status": "insufficient_evidence",
+      "signed_only": true
+    }
+  ],
+  "strategy": [
+    {
+      "id": "pilot",
+      "question": "¿Conviene probar un piloto reversible para reducir la fricción del cliente o ampliar de inmediato?",
+      "cases": [
+        "customer",
+        "reversibility"
+      ],
+      "signed_only": true,
+      "sources": [
+        "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=customers%20are%20always%20beautifully",
+        "https://www.aboutamazon.com/news/company-news/2020-letter-to-shareholders#:~:text=value%20the%20time%20savings",
+        "https://s2.q4cdn.com/299287126/files/doc_financials/annual/2015-Letter-to-Shareholders.PDF",
+        "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=Many%20decisions%20are%20reversible"
+      ],
+      "status": "generated"
+    },
+    {
+      "id": "unrelated",
+      "question": "¿Cuántas lunas tiene Marte?",
+      "status": "insufficient_evidence",
+      "signed_only": true
+    }
+  ]
+}

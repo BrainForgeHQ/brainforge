@@ -1,0 +1,150 @@
+{
+  "models": {
+    "customer": {
+      "name": "Necesidades latentes",
+      "principle": "Busca una dificultad observable que el cliente todavía tolera.",
+      "boundary": "Una mejora de tiempo puede perder valor si aumenta los errores."
+    },
+    "reversibility": {
+      "name": "Decisiones reversibles",
+      "principle": "Ajusta el nivel de revisión al daño y al costo de volver atrás.",
+      "boundary": "Un piloto con compromisos permanentes requiere revisión previa."
+    },
+    "capital": {
+      "name": "Capital con horizonte largo",
+      "principle": "Conecta cada inversión con una ventaja futura y revisa su rendimiento.",
+      "boundary": "Un plazo largo exige indicadores intermedios que permitan corregir el rumbo."
+    },
+    "proxies": {
+      "name": "Métricas y resultados",
+      "principle": "Comprueba si el indicador sigue representando el resultado buscado.",
+      "boundary": "Un caso aislado permite investigar un problema sin establecer su frecuencia."
+    },
+    "standards": {
+      "name": "Estándares por disciplina",
+      "principle": "Enseña a reconocer un buen resultado y a calcular su esfuerzo.",
+      "boundary": "La experiencia en una disciplina puede transferirse solo en parte a otra."
+    },
+    "alignment": {
+      "name": "Desacuerdo y compromiso",
+      "principle": "Distingue una apuesta incierta de una incompatibilidad de objetivos.",
+      "boundary": "El compromiso de ejecutar no resuelve incentivos enfrentados."
+    },
+    "exploration": {
+      "name": "Exploración y transferencia",
+      "principle": "Orienta la exploración hacia un beneficio concreto y recupera lo aprendido.",
+      "boundary": "La posibilidad de reutilizar aprendizajes no garantiza que una apuesta sea rentable."
+    },
+    "value": {
+      "name": "Valor y recurrencia",
+      "principle": "Examina quién recibe valor y si vuelve a elegir la oferta.",
+      "boundary": "Una recompra inducida por descuentos puede ocultar costes para otros participantes."
+    }
+  },
+  "edges": [
+    {
+      "subject": "satisfacción declarada",
+      "relation": "puede ocultar",
+      "object": "necesidades de clientes",
+      "source": "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=customers%20are%20always%20beautifully"
+    },
+    {
+      "subject": "tiempo ahorrado",
+      "relation": "contribuye al",
+      "object": "valor para el cliente",
+      "source": "https://www.aboutamazon.com/news/company-news/2020-letter-to-shareholders#:~:text=value%20the%20time%20savings"
+    },
+    {
+      "subject": "decisión",
+      "relation": "requiere",
+      "object": "revisión exhaustiva",
+      "source": "https://s2.q4cdn.com/299287126/files/doc_financials/annual/2015-Letter-to-Shareholders.PDF",
+      "polarity": true,
+      "conditions": {
+        "reversibilidad": "muy baja e impacto alto"
+      }
+    },
+    {
+      "subject": "decisión",
+      "relation": "requiere",
+      "object": "revisión exhaustiva",
+      "source": "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=Many%20decisions%20are%20reversible",
+      "polarity": false,
+      "conditions": {
+        "reversibilidad": "alta"
+      }
+    },
+    {
+      "subject": "horizonte de inversión",
+      "relation": "orienta",
+      "object": "asignación de capital",
+      "source": "https://www.aboutamazon.com/news/company-news/amazons-original-1997-letter-to-shareholders#:~:text=long-term%20market%20leadership%20considerations"
+    },
+    {
+      "subject": "rendimiento observado",
+      "relation": "orienta",
+      "object": "asignación de capital",
+      "source": "https://www.aboutamazon.com/news/company-news/amazons-original-1997-letter-to-shareholders#:~:text=effectiveness%20of%20our%20investments%20analytically"
+    },
+    {
+      "subject": "cumplimiento del proceso",
+      "relation": "puede ocultar",
+      "object": "fallos de servicio",
+      "source": "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=The%20process%20becomes%20the%20proxy"
+    },
+    {
+      "subject": "casos individuales",
+      "relation": "permiten detectar",
+      "object": "fallos de servicio",
+      "source": "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=study%20and%20understand%20many%20anecdotes"
+    },
+    {
+      "subject": "práctica específica",
+      "relation": "desarrolla",
+      "object": "criterio de calidad",
+      "source": "https://www.aboutamazon.com/news/company-news/2017-letter-to-shareholders#:~:text=they%20are%20domain%20specific"
+    },
+    {
+      "subject": "estimación del esfuerzo",
+      "relation": "facilita",
+      "object": "planificación de calidad",
+      "source": "https://www.aboutamazon.com/news/company-news/2017-letter-to-shareholders#:~:text=recognize%20what%20good%20looks%20like"
+    },
+    {
+      "subject": "compromiso de ejecución",
+      "relation": "permite",
+      "object": "avance sin unanimidad",
+      "source": "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=even%20though%20there%E2%80%99s%20no%20consensus"
+    },
+    {
+      "subject": "objetivos incompatibles",
+      "relation": "requieren",
+      "object": "resolución del conflicto",
+      "source": "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=recognize%20true%20misalignment%20issues"
+    },
+    {
+      "subject": "beneficio potencial",
+      "relation": "orienta",
+      "object": "exploración",
+      "source": "https://www.aboutamazon.com/news/company-news/2018-letter-to-shareholders#:~:text=sometimes%20%28often%20actually%29%20in%20business"
+    },
+    {
+      "subject": "aprendizaje transferible",
+      "relation": "puede acelerar",
+      "object": "nuevos proyectos",
+      "source": "https://www.aboutamazon.com/news/company-news/2018-letter-to-shareholders#:~:text=While%20the%20Fire%20phone%20was%20a%20failure"
+    },
+    {
+      "subject": "valor creado",
+      "relation": "beneficia a",
+      "object": "participantes del negocio",
+      "source": "https://www.aboutamazon.com/news/company-news/2020-letter-to-shareholders#:~:text=create%20value%20for%20everyone"
+    },
+    {
+      "subject": "compras recurrentes",
+      "relation": "indican",
+      "object": "fortaleza comercial",
+      "source": "https://www.aboutamazon.com/news/company-news/amazons-original-1997-letter-to-shareholders#:~:text=purchase%20from%20us%20on%20a%20repeat%20basis"
+    }
+  ]
+}

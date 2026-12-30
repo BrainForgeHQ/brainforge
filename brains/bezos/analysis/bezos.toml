@@ -1,0 +1,71 @@
+[[cases]]
+id = "customer"
+terms = "cliente clientes necesidades experiencia fricción satisfacción"
+action = "Observa una tarea real y compara el tiempo hasta completarla y los errores con la alternativa actual."
+check = "¿Qué fricción desaparece para el cliente?"
+sources = ["https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=customers%20are%20always%20beautifully", "https://www.aboutamazon.com/news/company-news/2020-letter-to-shareholders#:~:text=value%20the%20time%20savings"]
+
+[[cases]]
+id = "reversibility"
+terms = "decisiones decisión reversible reversibles irreversible irreversibles reversibilidad piloto despliegue"
+action = "Identifica los efectos que persistirían tras cancelar. Si puedes deshacerlos, limita la exposición del piloto y ensaya la reversión antes de ampliarlo."
+check = "¿Quién puede revertir el cambio y qué efectos permanecerían?"
+sources = ["https://s2.q4cdn.com/299287126/files/doc_financials/annual/2015-Letter-to-Shareholders.PDF", "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=Many%20decisions%20are%20reversible"]
+
+[[cases]]
+id = "capital"
+terms = "capital inversión inversiones invertir rentabilidad retorno plazo presupuesto"
+action = "Compara dos usos del capital. Define qué señal de adopción justificaría ampliar cada uno y cuándo retirar recursos."
+check = "¿Qué evidencia justificaría reasignar el presupuesto?"
+sources = ["https://www.aboutamazon.com/news/company-news/amazons-original-1997-letter-to-shareholders#:~:text=long-term%20market%20leadership%20considerations", "https://www.aboutamazon.com/news/company-news/amazons-original-1997-letter-to-shareholders#:~:text=effectiveness%20of%20our%20investments%20analytically"]
+
+[[cases]]
+id = "proxies"
+terms = "métricas métrica indicador indicadores encuesta encuestas procesos proceso kpi"
+action = "Revisa tareas con buena puntuación donde el usuario tuvo que repetir pasos. Contrasta los incidentes con la métrica agregada."
+check = "¿Puede mejorar el indicador mientras empeora la tarea?"
+sources = ["https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=The%20process%20becomes%20the%20proxy", "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=study%20and%20understand%20many%20anecdotes"]
+
+[[cases]]
+id = "standards"
+terms = "calidad estándar estándares excelencia formación capacitación"
+action = "Haz que dos revisores clasifiquen ejemplos del dominio y estimen el trabajo para corregirlos. Compara las discrepancias."
+check = "¿Se reconoce el estándar en un caso nuevo?"
+sources = ["https://www.aboutamazon.com/news/company-news/2017-letter-to-shareholders#:~:text=they%20are%20domain%20specific", "https://www.aboutamazon.com/news/company-news/2017-letter-to-shareholders#:~:text=recognize%20what%20good%20looks%20like"]
+
+[[cases]]
+id = "alignment"
+terms = "desacuerdo desacuerdos consenso alineación conflicto conflictos coordinación"
+action = "Pide a cada área su definición de éxito. Acuerda una prueba si coinciden o eleva la incompatibilidad a quien pueda decidir prioridades."
+check = "¿Se discute el medio o el resultado que se busca?"
+sources = ["https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=even%20though%20there%E2%80%99s%20no%20consensus", "https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders#:~:text=recognize%20true%20misalignment%20issues"]
+
+[[cases]]
+id = "exploration"
+terms = "innovación explorar exploración fracaso fracasos inventar experimentación"
+action = "Define el beneficio esperado y una prueba acotada. Al cerrarla identifica qué aprendizaje puede verificar otro equipo."
+check = "¿Qué conocimiento quedaría si el proyecto se cancela?"
+sources = ["https://www.aboutamazon.com/news/company-news/2018-letter-to-shareholders#:~:text=sometimes%20%28often%20actually%29%20in%20business", "https://www.aboutamazon.com/news/company-news/2018-letter-to-shareholders#:~:text=While%20the%20Fire%20phone%20was%20a%20failure"]
+
+[[cases]]
+id = "value"
+terms = "valor retención recurrencia recompra compras fidelidad"
+action = "Compara cohortes con y sin incentivo y registra repetición de uso, carga de soporte y beneficio percibido."
+check = "¿Quién asume el costo de sostener la recurrencia?"
+sources = ["https://www.aboutamazon.com/news/company-news/2020-letter-to-shareholders#:~:text=create%20value%20for%20everyone", "https://www.aboutamazon.com/news/company-news/amazons-original-1997-letter-to-shareholders#:~:text=purchase%20from%20us%20on%20a%20repeat%20basis"]
+
+[[strategies]]
+models = ["customer", "reversibility"]
+constraint = "Compara un piloto reversible con el flujo actual. Amplía solo si reduce la fricción observada sin aumentar errores y se ha probado la reversión."
+
+[[strategies]]
+models = ["capital", "exploration"]
+constraint = "Financia una prueba acotada y registra qué evidencia justificaría continuar, detener o transferir el aprendizaje."
+
+[[strategies]]
+models = ["proxies", "standards"]
+constraint = "Contrasta el indicador con ejemplos evaluados por revisores del dominio. Revisa el indicador si premia un resultado deficiente."
+
+[[strategies]]
+models = ["customer", "value"]
+constraint = "Comprueba si resolver la dificultad observada mejora el uso recurrente tras retirar los incentivos."
