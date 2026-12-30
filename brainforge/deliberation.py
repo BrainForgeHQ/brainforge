@@ -123,15 +123,19 @@ def _valid(response, fields):
 
 
 def deliberate(catalog, objective, *, size=3, members=(), additional=(),
-               signed_only=False, model=DEFAULT_MODEL, chat=local_chat):
+               signed_only=False, model=DEFAULT_MODEL, chat=local_chat, retest=(),
+               expansions=None):
     if not _tokens(objective) or len(objective) > 1200 or size < 1:
         raise ValueError("Supply an objective up to 1200 characters and a positive size")
     catalogs = (catalog, *additional)
-    inputs, withheld = _collect(catalogs, objective, size, members, signed_only)
+    lookup = " ".join([objective, *(expansions or {})])
+    inputs, withheld = _collect(catalogs, lookup, size, members, signed_only)
     result = {"objective": objective, "model": model, "origin": "BrainForge simulation",
               "status": "insufficient_evidence", "withheld": dict(withheld),
               "eligible": list(inputs), "signed_only": signed_only,
               "positions": {}, "reviews": [], "open_issues": []}
+    if expansions:
+        result["routing_terms"] = expansions
     if len(inputs) < 2:
         if not inputs and not withheld:
             result["status"] = "no_match"
@@ -147,10 +151,18 @@ def deliberate(catalog, objective, *, size=3, members=(), additional=(),
     documentary = all(item["cases"] for item in inputs.values())
     critique = DOCUMENTARY_CRITIQUE if documentary else CRITIQUE
     synthesize = DOCUMENTARY_SYNTHESIS if documentary else SYNTHESIZE
+    propose = PROPOSE
+    if expansions:
+        caution = (" Toda causa sugerida en el objetivo es una hipótesis sin verificar. "
+                   "Propón cómo comprobarla frente a una explicación alternativa, sin "
+                   "presuponer que cambiar una variable mejorará otra.")
+        propose += caution
+        critique += caution
+        synthesize += caution
     positions = {}
     fields = {"proposal": STRING, "assumption": STRING}
     for key, card in cards.items():
-        proposal = chat(model, PROPOSE, {"objective": objective, "perspective": card}, fields)
+        proposal = chat(model, propose, {"objective": objective, "perspective": card}, fields)
         if not _valid(proposal, fields):
             result["withheld"][key] = "no_valid_proposal"
             continue
@@ -172,6 +184,13 @@ def deliberate(catalog, objective, *, size=3, members=(), additional=(),
             reviews.append({"author": author, "target": target, **response})
 
     record = {"objective": objective, "positions": positions, "reviews": reviews}
+    flagged = sorted(set(retest).intersection(positions))
+    if flagged:
+        record["retest"] = flagged
+        synthesize += (" Para los participantes en retest, incluye en el experimento una "
+                       "comprobación explícita de sus supuestos. La señal es orientativa, "
+                       "no constituye evidencia sobre la decisión actual.")
+        result["retest"] = flagged
     fields = {"recommendation": STRING, "experiment": STRING}
     synthesis = chat(model, synthesize, record, fields)
     if not _valid(synthesis, fields):
@@ -191,7 +210,7 @@ def deliberate(catalog, objective, *, size=3, members=(), additional=(),
         flags = [key for key in checks if key != "approved" and cross.get(key) is not False]
         if flags or cross.get("approved") is not True or set(cross) != set(checks):
             return {**rejected, "failure": "cross_catalog", "flags": flags}
-    if _collect(catalogs, objective, size, members, signed_only) != (inputs, withheld):
+    if _collect(catalogs, lookup, size, members, signed_only) != (inputs, withheld):
         raise ValueError("Board evidence changed during deliberation, retry")
     return {**result, "status": "partial" if result["withheld"] else "reviewed",
             "positions": {k: {**inputs[k], "proposal": v["proposal"], "assumption": v["assumption"]}

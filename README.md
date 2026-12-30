@@ -1,6 +1,42 @@
 # Brainforge
 Building the Cognitive Infrastructure for Digital Experts
 
+## Orchestrate a documentary board
+
+Run from the repository root. The first command previews selection offline.
+The second runs a local Ollama deliberation and looks up compatible decisions.
+
+```sh
+python3 -m brainforge.cli.main orchestrate '¿Qué inversión en GPU?' --plan --signed-only
+python3 -m brainforge.cli.main orchestrate \
+  '¿Qué comprobar antes de ampliar la infraestructura de IA para mejorar la experiencia del cliente?' \
+  --signed-only --category infraestructura
+```
+
+The default catalog root is `brains`. To change it, put `--catalog PATH`
+before `orchestrate`. Each immediate subdirectory can provide one or more
+documentary profiles with matching analysis files. Routing uses normalized
+case terms and checks evidence, pending challenges and signature restrictions
+before a seat is assigned. It prioritizes uncovered terms. A second supported
+perspective with different evidence can complete the quorum on a shared topic.
+Use `--size` for a limit between two and five, default three.
+
+If direct matches do not reach quorum, `--semantic` allows a local Ollama
+call even in preview mode. It links exact phrases from the objective to
+existing case terms. Inspect `expansions` for ambiguous matches. The board
+receives the original question. It can withhold a recommendation. The CLI
+exits with status 1 on no match, insufficient support or failed review.
+
+Supply `--category` to look up at most three recent records in that category
+with matching participants, catalog paths, cases, tests, evidence and signature
+mode. Use `memory show ID` to read a record. Imported records are pointers
+only. For local runs, an explicit unhelpful or inconclusive human rating
+can prompt the synthesis to recheck a participant's assumptions. Independent
+proposals and peer reviews never receive history. Private observations do
+not enter the deliberation prompt. Use `--no-memory` to skip retrieval.
+To save the resulting board use `--remember` with a category. The decision
+ID appears in `board.decision_id`. Preview and rejected runs never save a board.
+
 ## Assemble a review board locally
 
 From the repository root with Python 3.11 or later, list profiles and submit an objective.

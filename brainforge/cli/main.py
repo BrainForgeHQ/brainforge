@@ -10,6 +10,7 @@ from pathlib import Path
 from brainforge.advice import ask
 from brainforge.cli import memory
 from brainforge.decisions import remember
+from brainforge.orchestration import orchestrate
 from brainforge.strategy import strategy
 from brainforge.boards import Catalog
 from brainforge.deliberation import deliberate
@@ -117,6 +118,17 @@ def main(argv=None):
     mode.add_argument("--expert")
     mode.add_argument("--transcripts", action="store_true")
     commands.add_parser("experts")
+    route = commands.add_parser("orchestrate")
+    route.add_argument("objective")
+    route.add_argument("--size", type=int, default=3)
+    route.add_argument("--category")
+    route.add_argument("--signed-only", action="store_true")
+    route.add_argument("--semantic", action="store_true")
+    route.add_argument("--no-memory", action="store_true")
+    route.add_argument("--model", default=DEFAULT_MODEL)
+    mode = route.add_mutually_exclusive_group()
+    mode.add_argument("--plan", action="store_true")
+    mode.add_argument("--remember", action="store_true")
     memory.configure(commands)
     debate = commands.add_parser("deliberate")
     debate.add_argument("objective")
@@ -141,11 +153,21 @@ def main(argv=None):
             if result.get("consolidation", {}).get("evaluation", {}).get("failed"):
                 raise SystemExit(1)
             return
+        if args.command == "orchestrate":
+            result = orchestrate(args.catalog or Path("brains"), args.objective, size=args.size,
+                                 signed_only=args.signed_only, category=args.category,
+                                 plan=args.plan, memory=not args.no_memory, remember=args.remember,
+                                 semantic=args.semantic,
+                                 model=args.model)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            if result["status"] not in {"planned", "reviewed", "partial"}:
+                raise SystemExit(1)
+            return
         if args.command == "memory":
             print(json.dumps(memory.run(args), ensure_ascii=False, indent=2))
             return
         if not args.catalog:
-            parser.error("--catalog is required except for forge and memory")
+            parser.error("--catalog is required except for forge, orchestrate and memory")
         catalog = Catalog(args.catalog)
         if args.command == "consolidate":
             result = _sync(catalog, args.expert, model=args.model)

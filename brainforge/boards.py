@@ -62,10 +62,14 @@ def select_members(experts, terms, size, members):
 
 
 class Catalog:
-    def __init__(self, directory: Path):
+    def __init__(self, directory: Path, *, documentary_only=False):
         self.root = directory.resolve()
-        self.experts = {p.stem: _profile(p) for p in sorted(self.root.glob("*.json"))}
-        if not self.experts:
+        profiles = sorted(self.root.glob("*.json"))
+        if documentary_only:
+            profiles = [p for p in profiles if not p.name.startswith(".") and not p.is_symlink()
+                        and (self.root / "analysis" / f"{p.stem}.toml").is_file()]
+        self.experts = {p.stem: _profile(p) for p in profiles}
+        if not self.experts and not documentary_only:
             raise ValueError(f"No expert profiles in {directory}")
 
     def passages(self, expert: Expert, matches: set[str] | None):
