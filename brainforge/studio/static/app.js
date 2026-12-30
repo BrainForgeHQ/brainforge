@@ -535,6 +535,18 @@ function reviews() {
     context:"Otro contexto", conflict:"Posible contradicción", actionable:"Comprobable",
     vague:"Poco concreta", sufficient:"Suficiente", insufficient:"Insuficiente"};
 
+  function correction(a) {
+    const c = a.correction;
+    if (!c) return "";
+    if (c.status !== "draft")
+      return `<h3>Sin corrección propuesta</h3><p>${esc(c.reason || "El pasaje no permitió formular una alternativa comprobable.")}</p>`;
+    return `<h3>Borrador alternativo</h3><p>${esc(c.summary)}</p>
+      <b>Prueba sugerida</b><p>${esc(c.test)}</p>
+      <small>Segunda evaluación · ${esc(findings[c.assessment.novelty])}</small>
+      <p>${esc(c.assessment.reason)}</p>
+      <small>La alternativa es orientativa. La decisión de abajo se aplica al original.</small>`;
+  }
+
   function assessment(r) {
     const a = r.assessment;
     if (!a) return "";
@@ -543,13 +555,13 @@ function reviews() {
       ${a.objection ? `<p><b>Revisar en la propuesta</b> · «${esc(a.objection)}»</p>` : ""}
       ${a.model ? `<dl>${Object.entries(criteria).map(([k, title]) =>
         `<dt>${title}</dt><dd>${esc(findings[a[k]])}${k === "novelty" && a.related ? " · " + esc(a.related) : ""}</dd>`).join("")}</dl>
-        <small>${esc(a.model)} · Evaluación orientativa</small>` : ""}</section>`;
+        <small>${esc(a.model)} · Evaluación orientativa</small>` : ""}${correction(a)}</section>`;
   }
 
   function show(state, credential, filter = "all") {
     const {org, items, meter} = state;
-    const filters = {all:"Todas", attention:"Atención", models:"Modelos", novel:"Novedades", local:"Manuales"};
-    const matches = key => items.filter(r => key === "all" || (key === "models" ? r.channel === "extraction" : priority(r) === key));
+    const filters = {all:"Todas", attention:"Atención", models:"Modelos", drafts:"Alternativas", novel:"Novedades", local:"Manuales"};
+    const matches = key => items.filter(r => key === "all" || (key === "models" ? r.channel === "extraction" : key === "drafts" ? r.assessment?.correction?.status === "draft" : priority(r) === key));
     if (!matches(filter).length) filter = "all";
     const rank = r => Object.keys(priorities).indexOf(priority(r));
     const visible = matches(filter).sort((a,b) => rank(a)-rank(b));
@@ -598,7 +610,7 @@ function reviews() {
           ${r.blocked ? problem(Error(r.blocked)) : "<p>Verifica la interpretación con el pasaje original antes de aprobar.</p>"}` :
           `<p>${ref ? "La referencia solo sugerirá una lectura. Su título no sustentará respuestas." : "La nota aprobada podrá aparecer en consultas de tu organización."}</p>`}
           <label class="tick"><input type="checkbox" id="verified">Verifiqué la fuente y autorizo este uso.</label>
-          <div class="tools"><button id="rejectSource">Descartar</button><button class="primary" id="acceptSource" disabled>Aprobar</button></div>
+          <div class="tools"><button id="rejectSource">Descartar</button><button class="primary" id="acceptSource" disabled>${r.assessment?.correction?.status === "draft" ? "Aprobar original" : "Aprobar"}</button></div>
           <div id="reviewStatus"></div>`);
         const accept = $("acceptSource"), reject = $("rejectSource"), verified = $("verified");
         verified.disabled = Boolean(r.blocked);

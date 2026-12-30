@@ -285,3 +285,21 @@ fuentes fuera del lote de este ciclo (deferred), cambios durante el proceso (obs
 errores (failed). Una fuente fuera del lote conserva la evaluación anterior con su fecha.
 Una revisión incompleta por fallo local se reintenta en el próximo ciclo. El historial de
 evaluaciones no se expone mediante la API de consultas ni las herramientas MCP de lectura.
+
+## Borradores alternativos
+
+Durante el ciclo con `--learn`, el agente intenta corregir las propuestas marcadas para
+atención que tengan un pasaje verificable. No reformula contradicciones ni modelos
+bloqueados por falta de contexto. Usa el mismo pasaje y el mismo modelo local para
+proponer una redacción más precisa y repetir la evaluación. Si el primer intento no
+supera la revisión, permite un segundo intento con la observación recibida.
+
+El filtro **Alternativas** de Studio muestra los borradores que superaron la comprobación
+automática. El original y su revisión siguen intactos. El botón de aprobación se refiere
+al original. El borrador es solo orientativo y no se publica en el catálogo, la API ni MCP.
+El agente no consulta nuevas fuentes durante este paso.
+
+En el registro de la tarea, correction distingue los borradores disponibles (draft),
+las propuestas retenidas (withheld), la ausencia de una alternativa válida (abstained),
+los resultados reutilizados (cached), los cambios durante la generación (obsolete) y
+los fallos técnicos (failed). Un fallo técnico se reintenta en el siguiente ciclo.

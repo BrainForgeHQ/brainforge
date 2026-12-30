@@ -143,3 +143,86 @@ def test_unsupported_fragment_must_be_in_proposal():
     data = dict(summary="Revisar calidad.", test="¿Cambió?", relation="supports", related="quality")
     outcome = reviewer.assess(data, "Review quality.", {"quality": "Calidad"}, compare)
     assert outcome["priority"] == "attention" and "objection" not in outcome
+
+
+def test_correction_preserves_original_and_cache(workspace):
+    from brainforge.enterprise import correction
+    owner, editor, reader, docs, _ = workspace
+
+    def flag(model, prompt, inputs, fields):
+        if "unsupported" in fields:
+            return {"unsupported": "Comprueba"}
+        return chat(model, prompt, inputs, fields)
+
+    def revise(model, prompt, inputs, fields):
+        assert "PRIVATE" not in str(inputs)
+        if "summary" in fields:
+            return dict(summary="Contrasta el conteo físico.", test="¿Qué diferencias aparecen?")
+        return chat(model, prompt, inputs, fields)
+
+    reviewer.review(editor, "bezos", docs, flag)
+    with store.session(owner) as org:
+        before = org.queue()[-1]
+    assert correction.correct(editor, "bezos", docs, chat=revise)["draft"] == 1
+    assert correction.correct(editor, "bezos", docs, chat=lambda *a: pytest.fail())["cached"] == 1
+    with store.session(owner) as org:
+        after = org.queue()[-1]
+        assert after["payload"] == before["payload"] and after["revision"] == before["revision"]
+        assert after["assessment"]["correction"]["summary"] == "Contrasta el conteo físico."
+        assert after["state"] == "pending"
+    with store.session(reader) as org:
+        assert not org.query("bezos", "inventario")["patterns"]
+    with pytest.raises(PermissionError):
+        correction.correct(reader, "bezos", docs, chat=revise)
+
+
+def test_correction_rechecks_evidence_and_permissions(workspace):
+    from brainforge.enterprise import correction
+    owner, editor, _, docs, _ = workspace
+
+    def challenge(model, prompt, inputs, fields):
+        if "summary" in fields:
+            return dict(summary="Siempre cuenta el inventario.", test="¿Qué medir?")
+        if "unsupported" in fields:
+            return {"unsupported": "Siempre"}
+        return chat(model, prompt, inputs, fields)
+
+    reviewer.review(editor, "bezos", docs, challenge)
+    assert correction.correct(editor, "bezos", docs, chat=challenge)["withheld"] == 1
+    with store.session(owner) as org:
+        report = org.queue()[-1]["assessment"]["correction"]
+        assert "summary" not in report and "test" not in report
+    with store.session(editor) as org:
+        org.db.execute("DELETE FROM assessments")
+    reviewer.review(editor, "bezos", docs, challenge)
+
+    def reject(*args):
+        with store.session(owner) as org:
+            for row in org.queue():
+                if row["channel"] == "extraction":
+                    org.decide(row["id"], row["revision"], False)
+        return dict(summary="", test="")
+
+    assert correction.correct(editor, "bezos", docs, chat=reject)["obsolete"] == 1
+
+
+def test_revision_uses_feedback_and_stops_after_two_attempts():
+    from brainforge.enterprise import correction
+    calls = []
+
+    def retry(model, prompt, inputs, fields):
+        if "summary" in fields:
+            calls.append(prompt)
+            if len(calls) == 1:
+                return dict(summary="Siempre cuenta.", test="¿Qué medir?")
+            assert inputs["feedback"] == "El pasaje no dice siempre."
+            return dict(summary="Compara el conteo.", test="¿Qué cambia?")
+        result = chat(model, prompt, inputs, fields)
+        if "reason" in result and len(calls) == 1:
+            result.update(reason="El pasaje no dice siempre.", evidence="insufficient")
+        return result
+
+    original = dict(summary="Contar.", test="¿Cómo?", relation="supports", related="quality")
+    result = correction.propose(original, {"reason": "Falta alcance."}, "Example.", {"quality": "Calidad"}, retry)
+    assert calls == [correction.PROMPT, correction.RETRY]
+    assert result["status"] == "draft" and result["summary"] == "Compara el conteo."

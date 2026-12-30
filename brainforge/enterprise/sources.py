@@ -186,5 +186,7 @@ def discover(credential, read=fetch, *, extract=False):
         if extract:
             from .reviewer import review
             counts["review"] = review(token, expert, documents, attempted=attempted)
-            counts["failed"] += counts["review"]["failed"]
+            from .correction import correct
+            counts["correction"] = correct(token, expert, documents)
+            counts["failed"] += counts["review"]["failed"] + counts["correction"]["failed"]
     return report
