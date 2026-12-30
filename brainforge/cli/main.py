@@ -8,6 +8,8 @@ import sys
 from pathlib import Path
 
 from brainforge.advice import ask
+from brainforge.cli import memory
+from brainforge.decisions import remember
 from brainforge.strategy import strategy
 from brainforge.boards import Catalog
 from brainforge.deliberation import deliberate
@@ -115,10 +117,12 @@ def main(argv=None):
     mode.add_argument("--expert")
     mode.add_argument("--transcripts", action="store_true")
     commands.add_parser("experts")
+    memory.configure(commands)
     debate = commands.add_parser("deliberate")
     debate.add_argument("objective")
     debate.add_argument("--include-catalog", action="append", type=Path, default=[])
     debate.add_argument("--signed-only", action="store_true")
+    debate.add_argument("--remember", metavar="CATEGORY")
     debate.add_argument("--model", default=DEFAULT_MODEL)
     roster = debate.add_mutually_exclusive_group()
     roster.add_argument("--size", type=int, default=3)
@@ -137,8 +141,11 @@ def main(argv=None):
             if result.get("consolidation", {}).get("evaluation", {}).get("failed"):
                 raise SystemExit(1)
             return
+        if args.command == "memory":
+            print(json.dumps(memory.run(args), ensure_ascii=False, indent=2))
+            return
         if not args.catalog:
-            parser.error("--catalog is required except for forge")
+            parser.error("--catalog is required except for forge and memory")
         catalog = Catalog(args.catalog)
         if args.command == "consolidate":
             result = _sync(catalog, args.expert, model=args.model)
@@ -178,6 +185,8 @@ def main(argv=None):
             result = deliberate(catalog, args.objective, size=args.size, members=args.member,
                                 additional=[Catalog(p) for p in args.include_catalog],
                                 signed_only=args.signed_only, model=args.model)
+            if args.remember is not None and result["status"] in {"reviewed", "partial"}:
+                result["decision_id"] = remember(result, args.remember)
         elif args.command == "experts":
             result = [{"id": e.id, "name": e.name, "topics": sorted(e.topics)}
                       for e in catalog.experts.values()]

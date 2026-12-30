@@ -26,3 +26,6 @@ dist/
 *.egg-info/
 # Local source material and derived transcripts
 /brains/*/assets/imports/
+
+# Local board decisions, evidence and review records
+.brainforge/

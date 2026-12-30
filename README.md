@@ -68,6 +68,13 @@ source. A plain paragraph alone cannot qualify. Check `withheld` and
 case IDs, editorial tests and its own reference records. A documentary
 board compares outcomes separately before proposing a shared experiment.
 
+### Decision memory
+
+Add `--remember CATEGORY` to a deliberation to retain the reviewed board
+locally. Run `python3 -m brainforge.cli.main memory review --pending` for
+an advisory review. The [decision review guide](docs/decision-review.md)
+covers actions, observations, attribution, retention and review tests.
+
 ### Add a profile
 
 Use a dedicated catalog directory with one JSON file per expert. The file stem
