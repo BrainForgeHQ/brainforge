@@ -18,6 +18,7 @@ pythonpath = ["."]
 brainforge = "brainforge.cli.main:main"
 
 [project.optional-dependencies]
+mcp = ["mcp>=1.30,<2"]
 youtube = ["yt-dlp>=2026.7.4"]
 
 [tool.setuptools.package-data]
