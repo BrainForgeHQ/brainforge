@@ -50,6 +50,24 @@ imported into any profile. Check the JSON status before use.
 - `no_match` or `insufficient_evidence` leaves the synthesis absent.
 - `review_failed` suppresses the unverified discussion and synthesis.
 
+### Convene the Jensen Huang and Jeff Bezos profiles
+
+The [Bezos catalog](brains/bezos/README.md) draws on six shareholder
+letters. Both profiles are documentary simulations. The following example
+limits both seats to signed sources.
+
+```sh
+python3 -m brainforge.cli.main --catalog brains/jensen deliberate \
+  '¿Qué comprobar antes de ampliar la infraestructura de IA para mejorar la experiencia del cliente?' \
+  --include-catalog brains/bezos --signed-only
+```
+
+The flag withholds an entire seat if any required premise lacks a signed
+source. A plain paragraph alone cannot qualify. Check `withheld` and
+`eligible` when fewer than two seats remain. Each position lists matched
+case IDs, editorial tests and its own reference records. A documentary
+board compares outcomes separately before proposing a shared experiment.
+
 ### Add a profile
 
 Use a dedicated catalog directory with one JSON file per expert. The file stem

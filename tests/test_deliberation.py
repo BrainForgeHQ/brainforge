@@ -25,6 +25,8 @@ def simulate(model, prompt, data, fields):
     if "recommendation" in fields:
         return {"recommendation": "Verificar el plazo.", "experiment": "Medir la duración."}
     assert "synthesis" in data and "reviews" in data
+    if "assumed_causal_link" in fields:
+        return {k: k == "approved" for k in fields}
     return {"failure": "none", "approved": True}
 
 
@@ -101,11 +103,12 @@ def test_abstention_reduces_quorum():
 
 def test_mixed_catalog_audit_can_veto_even_after_general_approval():
     def chat(*args):
-        if set(args[-1]) == {"approved"}:
-            return {"approved": False}
+        if "assumed_causal_link" in args[-1]:
+            return {k: k in {"approved", "assumed_causal_link"} for k in args[-1]}
         return simulate(*args)
     result = deliberate(JENSEN, "Costo de inferencia y presupuesto", additional=[DEMO], chat=chat)
     assert result["status"] == "review_failed"
+    assert result["flags"] == ["assumed_causal_link"]
     assert result["failure"] == "cross_catalog" and "synthesis" not in result
 
 

@@ -118,6 +118,7 @@ def main(argv=None):
     debate = commands.add_parser("deliberate")
     debate.add_argument("objective")
     debate.add_argument("--include-catalog", action="append", type=Path, default=[])
+    debate.add_argument("--signed-only", action="store_true")
     debate.add_argument("--model", default=DEFAULT_MODEL)
     roster = debate.add_mutually_exclusive_group()
     roster.add_argument("--size", type=int, default=3)
@@ -175,7 +176,8 @@ def main(argv=None):
                               limit=args.limit, transcripts=args.transcripts)
         elif args.command == "deliberate":
             result = deliberate(catalog, args.objective, size=args.size, members=args.member,
-                                additional=[Catalog(p) for p in args.include_catalog], model=args.model)
+                                additional=[Catalog(p) for p in args.include_catalog],
+                                signed_only=args.signed_only, model=args.model)
         elif args.command == "experts":
             result = [{"id": e.id, "name": e.name, "topics": sorted(e.topics)}
                       for e in catalog.experts.values()]

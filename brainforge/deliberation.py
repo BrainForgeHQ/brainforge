@@ -33,6 +33,24 @@ consenso ni atribuyas opiniones a personas. No inventes cifras o enlaces.
 Distingue solicitudes de compras y límites de objetivos. Respeta los límites
 originales. Máximo treinta palabras por campo."""
 
+DOCUMENTARY_CRITIQUE = """Revisa la propuesta ajena desde tu perspectiva. Si ambas miden
+resultados distintos marca condition y pregunta qué ocurriría si uno mejora
+y el otro no. No des por hecha una mejora ni una relación causal.
+Si hay incompatibilidad usa disagree. Usa agree solo con apoyo explícito o
+uncertain si faltan datos. En reason escribe una sola pregunta en español,
+sin afirmar efectos, límites, equivalencias ni hechos nuevos."""
+
+DOCUMENTARY_SYNTHESIS = """Diseña una prueba conjunta en español para contestar las
+preguntas de revisión. En recommendation da un criterio condicional para
+avanzar que exija mejora observable para el cliente y viabilidad técnica.
+En experiment compara la misma tarea con y sin el cambio y observa
+por separado las medidas propuestas por cada participante. Nunca supongas
+que una determina la otra. Mide los criterios necesarios para poder decidir.
+Usa solo las variables observables de las pruebas sugeridas. Nunca sustituyas
+el resultado de una tarea por satisfacción declarada. No incluyas nombres
+de personas. Evita afirmaciones de hecho, cifras o atribuciones.
+Máximo cuarenta palabras por campo."""
+
 VERIFY = """Verify every proposal against its own evidence, peer reviews against
 both positions, and the synthesis against the full record. Allow hypotheses,
 proposed tests and conditional actions. Reject invented facts, misattribution,
@@ -42,15 +60,18 @@ Do not infer conversion rates from requests. Check the meaning of each metric.
 Return the first failure category or none. Approve only if all checks pass."""
 
 
-CROSS_CHECK = """Audit the links between separate source catalogs. Reject if a
-review or conclusion transfers constraints across unrelated contexts without
-evidence. Look for ambiguous terms, especially confusing a team of people
-with equipment, or treating a hypothetical power constraint as established.
-Require explicit evidence for shared limits. Proposing to investigate an
-unknown is allowed. Approve only if all links are defensible."""
+CROSS_CHECK = """Audit claims across independent sources. Separate facts from
+hypotheses, questions, proposed measurements and conditional decision criteria.
+Check all statements, including implicit premises. Mark unverified_shared_constraint
+when a limit from one domain is asserted to hold in another without evidence.
+Mark confused_entities_or_units for mismatched entities or measures such as
+people and hardware. Mark assumed_causal_link when one outcome is treated as
+proof or cause of another without support. Requiring two separate measurements
+before acting does not assert causality. Approve only if all links are justified
+and all three flags are false."""
 
 
-def _collect(catalogs, objective, size, members):
+def _collect(catalogs, objective, size, members, signed_only):
     owners = {}
     for catalog in catalogs:
         for key in catalog.experts:
@@ -68,6 +89,7 @@ def _collect(catalogs, objective, size, members):
         row, = catalog.board(objective, members=(key,), with_advice=True)["members"]
         advice = row["advice"]
         tests = []
+        cases = []
         if advice["status"] == "not_configured":
             if not row["evidence"]:
                 withheld[key] = "insufficient_evidence"
@@ -83,9 +105,13 @@ def _collect(catalogs, objective, size, members):
                    for a in advice["analyses"]):
                 withheld[key] = "conflict_review"
                 continue
+            cases = [a["case"] for a in advice["analyses"]]
             tests = [a["application"] for a in advice["analyses"]]
             evidence = list({e["url"]: e for a in advice["analyses"] for e in a["evidence"]}.values())
-        inputs[key] = {"question": expert.question, "evidence": evidence, "tests": tests,
+        if signed_only and any(e.get("kind") != "signed_article" for e in evidence):
+            withheld[key] = "requires_signed_sources"
+            continue
+        inputs[key] = {"question": expert.question, "cases": cases, "evidence": evidence, "tests": tests,
                        "name": expert.name, "catalog": str(catalog.root)}
     return inputs, withheld
 
@@ -97,14 +123,14 @@ def _valid(response, fields):
 
 
 def deliberate(catalog, objective, *, size=3, members=(), additional=(),
-               model=DEFAULT_MODEL, chat=local_chat):
+               signed_only=False, model=DEFAULT_MODEL, chat=local_chat):
     if not _tokens(objective) or len(objective) > 1200 or size < 1:
         raise ValueError("Supply an objective up to 1200 characters and a positive size")
     catalogs = (catalog, *additional)
-    inputs, withheld = _collect(catalogs, objective, size, members)
+    inputs, withheld = _collect(catalogs, objective, size, members, signed_only)
     result = {"objective": objective, "model": model, "origin": "BrainForge simulation",
               "status": "insufficient_evidence", "withheld": dict(withheld),
-              "eligible": list(inputs),
+              "eligible": list(inputs), "signed_only": signed_only,
               "positions": {}, "reviews": [], "open_issues": []}
     if len(inputs) < 2:
         if not inputs and not withheld:
@@ -118,6 +144,9 @@ def deliberate(catalog, objective, *, size=3, members=(), additional=(),
     for key, card in cards.items():
         if inputs[key]["tests"]:
             card["suggested_tests"] = inputs[key]["tests"]
+    documentary = all(item["cases"] for item in inputs.values())
+    critique = DOCUMENTARY_CRITIQUE if documentary else CRITIQUE
+    synthesize = DOCUMENTARY_SYNTHESIS if documentary else SYNTHESIZE
     positions = {}
     fields = {"proposal": STRING, "assumption": STRING}
     for key, card in cards.items():
@@ -137,14 +166,14 @@ def deliberate(catalog, objective, *, size=3, members=(), additional=(),
         for target, other in positions.items():
             if author == target:
                 continue
-            response = chat(model, CRITIQUE, {"objective": objective, "own": own, "other": other}, fields)
+            response = chat(model, critique, {"objective": objective, "own": own, "other": other}, fields)
             if not _valid(response, fields) or response["stance"] not in stances:
                 return rejected
             reviews.append({"author": author, "target": target, **response})
 
     record = {"objective": objective, "positions": positions, "reviews": reviews}
     fields = {"recommendation": STRING, "experiment": STRING}
-    synthesis = chat(model, SYNTHESIZE, record, fields)
+    synthesis = chat(model, synthesize, record, fields)
     if not _valid(synthesis, fields):
         return rejected
     categories = ["none", "unsupported", "attribution", "objection", "other"]
@@ -154,11 +183,15 @@ def deliberate(catalog, objective, *, size=3, members=(), additional=(),
         failure = approval.get("failure")
         return {**rejected, "failure": failure if failure in categories[1:] else "other"}
     if len({inputs[k]["catalog"] for k in positions}) > 1:
-        cross = chat(model, CROSS_CHECK, {**record, "synthesis": synthesis},
-                     {"approved": {"type": "boolean"}})
-        if cross.get("approved") is not True:
-            return {**rejected, "failure": "cross_catalog"}
-    if _collect(catalogs, objective, size, members) != (inputs, withheld):
+        checks = {"unverified_shared_constraint": {"type": "boolean"},
+                  "confused_entities_or_units": {"type": "boolean"},
+                  "assumed_causal_link": {"type": "boolean"},
+                  "approved": {"type": "boolean"}}
+        cross = chat(model, CROSS_CHECK, {**record, "synthesis": synthesis}, checks)
+        flags = [key for key in checks if key != "approved" and cross.get(key) is not False]
+        if flags or cross.get("approved") is not True or set(cross) != set(checks):
+            return {**rejected, "failure": "cross_catalog", "flags": flags}
+    if _collect(catalogs, objective, size, members, signed_only) != (inputs, withheld):
         raise ValueError("Board evidence changed during deliberation, retry")
     return {**result, "status": "partial" if result["withheld"] else "reviewed",
             "positions": {k: {**inputs[k], "proposal": v["proposal"], "assumption": v["assumption"]}
