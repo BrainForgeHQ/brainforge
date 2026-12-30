@@ -5,13 +5,17 @@ from brainforge.concepts import inspect_graph
 from brainforge.consolidation import _writer, current, read
 from brainforge.discovery import DEFAULT_MODEL, digest, save
 from brainforge.semantic import reason
+from brainforge.strategy import strategy
 
 
-def _check(catalog, expert, test, model):
+def _check(catalog, expert, test, model, mode):
     signed = test.get("signed_only", False)
     args = catalog, expert, test["question"]
-    answer = (reason(*args, signed_only=signed, model=model) if model
-              else ask(*args, signed_only=signed))
+    if mode == "editorial":
+        answer = ask(*args, signed_only=signed)
+    else:
+        respond = strategy if mode == "strategy" else reason
+        answer = respond(*args, signed_only=signed, model=model)
     analyses = answer.get("analyses", [])
     evidence = answer.get("evidence", []) + [
         note for item in analyses for note in item["evidence"]]
@@ -33,7 +37,10 @@ def _check(catalog, expert, test, model):
         errors.append("unexpected_evidence")
     if answer.get("conflicts"):
         errors.append("conflict")
-    if model:
+    if mode == "strategy":
+        actual["response"] = answer.get("strategy")
+        actual["applications"] = {a["case"]: a["application"] for a in analyses}
+    elif model:
         actual["response"] = {k: answer[k] for k in ("basis", "application", "limitation")
                               if k in answer}
     return {"expected": test, "actual": actual, "errors": errors,
@@ -55,10 +62,12 @@ def _delta(before, after):
     return changes
 
 
-def evaluate(catalog, expert, *, semantic=False, model=DEFAULT_MODEL):
-    if expert not in catalog.experts or (semantic and not model):
+def evaluate(catalog, expert, *, semantic=False, strategic=False, model=DEFAULT_MODEL):
+    if semantic and strategic:
+        raise ValueError("Choose one evaluation mode")
+    if expert not in catalog.experts or ((semantic or strategic) and not model):
         raise ValueError("Unknown expert or missing model")
-    mode = "semantic" if semantic else "editorial"
+    mode = "strategy" if strategic else "semantic" if semantic else "editorial"
     config = read(catalog.root / "evaluation" / f"{expert}.json")
     suite = config.get(mode)
     contexts = config.get("different_context", [])
@@ -79,7 +88,7 @@ def evaluate(catalog, expert, *, semantic=False, model=DEFAULT_MODEL):
                        for k in ("cases", "withheld", "sources") if k in test)):
             raise ValueError("Invalid or duplicate evaluation question")
         ids.add(test["id"])
-    model = model if semantic else None
+    model = model if semantic or strategic else None
     series = digest([mode, model, suite, contexts])
     imports = catalog.root / "assets/imports"
     folder = imports / "evaluations" / expert / series
@@ -93,7 +102,7 @@ def evaluate(catalog, expert, *, semantic=False, model=DEFAULT_MODEL):
         review = {key: item["review"] for key, item in models.items()
                   if item["review"] in {"conflict_review", "source_changed"}}
         previous = current(folder)
-        rows = {t["id"]: _check(catalog, expert, t, model) for t in suite}
+        rows = {t["id"]: _check(catalog, expert, t, model, mode) for t in suite}
         has_graph = (catalog.root / "analysis" / f"{expert}.graph.json").is_file()
         if contexts or has_graph:
             graph = (inspect_graph(catalog, expert)

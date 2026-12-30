@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from brainforge.advice import ask
+from brainforge.strategy import strategy
 from brainforge.boards import Catalog
 from brainforge.candidates import candidates
 from brainforge.discovery import DEFAULT_MODEL, discover
@@ -76,7 +77,9 @@ def main(argv=None):
             graph.add_argument("--model", default=DEFAULT_MODEL)
     check = commands.add_parser("evaluate")
     check.add_argument("--expert", required=True)
-    check.add_argument("--semantic", action="store_true")
+    modes = check.add_mutually_exclusive_group()
+    modes.add_argument("--semantic", action="store_true")
+    modes.add_argument("--strategy", action="store_true")
     check.add_argument("--model", default=DEFAULT_MODEL)
     sync = commands.add_parser("consolidate")
     sync.add_argument("--expert", required=True)
@@ -95,6 +98,11 @@ def main(argv=None):
     review = commands.add_parser("candidates")
     review.add_argument("query")
     review.add_argument("--limit", type=int, default=5)
+    decision = commands.add_parser("strategy")
+    decision.add_argument("question")
+    decision.add_argument("--expert", required=True)
+    decision.add_argument("--model", default=DEFAULT_MODEL)
+    decision.add_argument("--signed-only", action="store_true")
     advice = commands.add_parser("ask")
     advice.add_argument("question")
     advice.add_argument("--expert", required=True)
@@ -126,7 +134,8 @@ def main(argv=None):
         if args.command == "consolidate":
             result = _sync(catalog, args.expert, model=args.model)
         elif args.command == "evaluate":
-            result = evaluate(catalog, args.expert, semantic=args.semantic, model=args.model)
+            result = evaluate(catalog, args.expert, semantic=args.semantic,
+                              strategic=args.strategy, model=args.model)
         elif args.command == "discover":
             def progress(done, total, count):
                 if done == total or done % 10 == 0:
@@ -148,6 +157,9 @@ def main(argv=None):
                       "publishers": sorted({s["publisher"] for s in segments})}
         elif args.command == "candidates":
             result = candidates(catalog.root, args.query, limit=args.limit)
+        elif args.command == "strategy":
+            result = strategy(catalog, args.expert, args.question, model=args.model,
+                              signed_only=args.signed_only)
         elif args.command == "ask":
             result = ask(catalog, args.expert, args.question, signed_only=args.signed_only)
         elif args.command == "research":

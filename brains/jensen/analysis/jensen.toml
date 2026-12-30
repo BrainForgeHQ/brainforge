@@ -61,3 +61,19 @@ terms = "empleo productividad ingeniería programación automatización"
 action = "Desglosa el puesto en tareas. Mide cuáles se aceleran, cuáles exigen revisión y qué trabajo nuevo aparece al adoptar la tecnología."
 check = "¿Qué ocurre con el tiempo total por entrega una vez incluida la revisión?"
 sources = ["https://youtu.be/m1wfJOqDUv4?t=1514", "https://youtu.be/ZQezPbUx0M8?t=846"]
+
+[[strategies]]
+models = ["agents", "capacity", "inference"]
+constraint = "Si la espera dominante está en herramientas, memoria o red, intervén ahí y vuelve a medir. Si domina el cómputo del modelo y hay margen eléctrico, térmico y de red, compara el flujo actual, la inferencia optimizada y una prueba temporal con más GPU. Mantén tareas y calidad constantes. Solo considera comprar si la prueba supera a la optimización en latencia total y el costo por tarea aceptada cabe en el presupuesto."
+
+[[strategies]]
+models = ["market", "work"]
+constraint = "Compara el tiempo completo de entrega, incluida la revisión, con la disposición del cliente a repetir la compra. Una tarea más rápida solo justifica ampliar el piloto si se preserva la calidad y se observa demanda recurrente."
+
+[[strategies]]
+models = ["specialization", "robotics"]
+constraint = "Compara la variante adaptada y la base en escenarios físicos reservados. Exige que la mejora simulada se mantenga bajo condiciones reales antes de extender la prueba."
+
+[[strategies]]
+models = ["leadership", "platform"]
+constraint = "Pide a otro equipo que aplique el criterio de adopción en un despliegue distinto. Comprueba que pueda reproducir tanto la ventaja técnica como el esfuerzo de integración."

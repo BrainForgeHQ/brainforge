@@ -166,5 +166,37 @@
       "signed_only": true,
       "status": "insufficient_evidence"
     }
+  ],
+  "strategy": [
+    {
+      "id": "scale",
+      "question": "¿Conviene comprar más GPU para reducir la latencia de nuestros agentes o primero optimizar el costo de inferencia?",
+      "status": "generated",
+      "cases": [
+        "agents",
+        "capacity",
+        "inference"
+      ],
+      "sources": [
+        "https://youtu.be/gwW8GKwHB3I?t=219",
+        "https://youtu.be/Hrbq66XqtCo?t=2079",
+        "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=At%20the%20foundation%20is%20energy"
+      ]
+    },
+    {
+      "id": "restricted",
+      "question": "¿Cómo reducir la latencia de agentes y el costo de inferencia?",
+      "signed_only": true,
+      "status": "insufficient_evidence",
+      "withheld": [
+        "agents",
+        "inference"
+      ]
+    },
+    {
+      "id": "unrelated",
+      "question": "¿Cuántas lunas tiene Marte?",
+      "status": "insufficient_evidence"
+    }
   ]
 }

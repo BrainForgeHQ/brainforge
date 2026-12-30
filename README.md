@@ -340,3 +340,28 @@ that baseline and the preceding run. Improvements and regressions count
 changes in pass status. Other differences appear under `changed`.
 Identical observations share one history file. The first run establishes
 a reference even if some checks fail.
+
+### Strategic decisions
+
+```sh
+python3 -m brainforge.cli.main --catalog brains/jensen strategy --expert jensen \
+  '¿Conviene comprar más GPU para reducir la latencia de nuestros agentes o primero optimizar el costo de inferencia?'
+python3 -m brainforge.cli.main --catalog brains/jensen evaluate --expert jensen --strategy
+```
+
+Strategy uses local Ollama to compose two to four editorial models. Direct
+keyword matches are required. With fewer than two matches, the model may
+select complementary principles from the eligible graph. With more than
+four matches, narrow the question. Each contribution includes its editorial
+boundary, test and original evidence records. The recommendation, assumption,
+risk, experiment and reversal criterion are BrainForge hypotheses. Citations
+document the premises. They do not attribute the recommendation to the expert.
+
+A missing required premise, unresolved conflict or failed review withholds
+the plan. The optional `--signed-only` filter currently leaves just one
+eligible Jensen model, so it cannot support a composite decision. The first
+version excludes digits in generated prose to prevent invented numerical
+thresholds. The same local model reviews the draft in a second call and can
+still miss errors. The separate strategy suite checks model selection,
+sources, abstention and graph context. Review the actual reasoning before
+acting on any proposal.
