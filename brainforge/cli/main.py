@@ -10,6 +10,7 @@ from pathlib import Path
 from brainforge.advice import ask
 from brainforge.strategy import strategy
 from brainforge.boards import Catalog
+from brainforge.deliberation import deliberate
 from brainforge.candidates import candidates
 from brainforge.discovery import DEFAULT_MODEL, discover
 from brainforge.research import research
@@ -114,6 +115,13 @@ def main(argv=None):
     mode.add_argument("--expert")
     mode.add_argument("--transcripts", action="store_true")
     commands.add_parser("experts")
+    debate = commands.add_parser("deliberate")
+    debate.add_argument("objective")
+    debate.add_argument("--include-catalog", action="append", type=Path, default=[])
+    debate.add_argument("--model", default=DEFAULT_MODEL)
+    roster = debate.add_mutually_exclusive_group()
+    roster.add_argument("--size", type=int, default=3)
+    roster.add_argument("--member", action="append", default=[])
     board = commands.add_parser("board")
     board.add_argument("objective")
     board.add_argument("--with-advice", action="store_true")
@@ -165,6 +173,9 @@ def main(argv=None):
         elif args.command == "research":
             result = research(catalog, args.query, expert_id=args.expert,
                               limit=args.limit, transcripts=args.transcripts)
+        elif args.command == "deliberate":
+            result = deliberate(catalog, args.objective, size=args.size, members=args.member,
+                                additional=[Catalog(p) for p in args.include_catalog], model=args.model)
         elif args.command == "experts":
             result = [{"id": e.id, "name": e.name, "topics": sorted(e.topics)}
                       for e in catalog.experts.values()]

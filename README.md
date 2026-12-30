@@ -16,7 +16,39 @@ python3 -m brainforge.cli.main --catalog examples/board board \
 After installation, `brainforge` replaces `python3 -m brainforge.cli.main`.
 The example contains fictional pilot data. Each member supplies a prewritten
 review question and at most one exact paragraph from a local document.
-There is no model inference, deliberation or automated decision.
+The basic `board` command runs without a language model.
+
+### Deliberate locally with Ollama
+
+```sh
+python3 -m brainforge.cli.main --catalog examples/board deliberate \
+  "¿Cómo captar clientes sin exceder el presupuesto ni saturar operaciones?"
+```
+
+Use `--member` repeatedly for explicit seats or `--size` for automatic
+selection. To combine catalogs, pass `--include-catalog PATH` for each
+additional directory. IDs must be unique. The example profiles and pilot
+data are fictional. Keep them separate from real operating data.
+
+Each eligible member sees only the objective, its own question and source
+material before the first round closes. Each then reviews every other
+proposal separately. A local model proposes a synthesis and checks it
+against the full record in another call. Mixed catalogs receive an extra
+check for unsupported assumptions across contexts. Two to five supported members
+require two to twenty directed reviews. The same model plays all roles.
+Outputs are simulated perspectives and may contain factual errors.
+
+Follow `author` and `target` from each review to `positions` for exact
+source records. Plain profiles use the board paragraph. Configured profiles
+require supported editorial advice and use its verified references. A
+pending challenge on a matched model withholds that seat. No data is
+imported into any profile. Check the JSON status before use.
+
+- `reviewed` means the synthesis passed local review. Inspect `open_issues`
+  for conditions, disagreements and uncertainties even when review passes.
+- `partial` means at least two members contributed and others abstained.
+- `no_match` or `insufficient_evidence` leaves the synthesis absent.
+- `review_failed` suppresses the unverified discussion and synthesis.
 
 ### Add a profile
 

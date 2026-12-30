@@ -40,32 +40,33 @@ def _profile(path: Path) -> Expert:
                   tuple(dict.fromkeys(data["sources"])))
 
 
+def select_members(experts, terms, size, members):
+    if members:
+        if len(set(members)) != len(members):
+            raise ValueError("Duplicate board member")
+        unknown = set(members) - experts.keys()
+        if unknown:
+            raise ValueError(f"Unknown experts: {sorted(unknown)}")
+        return [experts[key] for key in members]
+
+    # Prefer new topic coverage. Sorted profile IDs break ties.
+    remaining = terms.copy()
+    selected = []
+    for _ in range(size):
+        best = max(experts.values(), key=lambda e: len(e.topics & remaining))
+        if not best.topics & remaining:
+            break
+        selected.append(best)
+        remaining.difference_update(best.topics)
+    return selected
+
+
 class Catalog:
     def __init__(self, directory: Path):
         self.root = directory.resolve()
         self.experts = {p.stem: _profile(p) for p in sorted(self.root.glob("*.json"))}
         if not self.experts:
             raise ValueError(f"No expert profiles in {directory}")
-
-    def _select(self, terms, size, members):
-        if members:
-            if len(set(members)) != len(members):
-                raise ValueError("Duplicate board member")
-            unknown = set(members) - self.experts.keys()
-            if unknown:
-                raise ValueError(f"Unknown experts: {sorted(unknown)}")
-            return [self.experts[key] for key in members]
-
-        # Prefer new topic coverage. Sorted profile IDs break ties.
-        remaining = terms.copy()
-        selected = []
-        for _ in range(size):
-            best = max(self.experts.values(), key=lambda e: len(e.topics & remaining))
-            if not best.topics & remaining:
-                break
-            selected.append(best)
-            remaining.difference_update(best.topics)
-        return selected
 
     def passages(self, expert: Expert, matches: set[str] | None):
         for source in expert.sources:
@@ -89,7 +90,7 @@ class Catalog:
         if not terms or size < 1:
             raise ValueError("Supply a meaningful objective and a positive size")
         results = []
-        for expert in self._select(terms, size, members):
+        for expert in select_members(self.experts, terms, size, members):
             matches = terms & expert.topics
             evidence = self._evidence(expert, matches)
             citation = None
