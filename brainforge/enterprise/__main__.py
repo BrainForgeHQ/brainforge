@@ -15,7 +15,12 @@ def execute(args):
     if args.command == "serve":
         return serve(args.port)
     if args.command == "refresh":
-        return refresh()
+        result = refresh()
+        if args.discover_credential:
+            from .sources import discover
+            result["discovery"] = discover(args.discover_credential)
+            result["invalid"] += sum(v["failed"] for v in result["discovery"].values())
+        return result
     if args.command in {"create", "member"}:
         # Reserve the output path before mutating the database.
         with open(args.out, "x", opener=lambda p, f: os.open(p, f, 0o600)) as output:
@@ -44,6 +49,10 @@ def execute(args):
                 return org.watch(args.expert, args.source)
             case "stage":
                 return org.stage(args.expert, args.source, store.read_note(args.file))
+            case "meter":
+                return org.meter()
+            case "budget":
+                return org.configure(args.limit, args.microusd)
             case "usage":
                 return org.usage()
             case "list":
@@ -57,12 +66,12 @@ def main():
     parser = argparse.ArgumentParser(prog="python -m brainforge.enterprise")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("serve").add_argument("--port", type=int, default=8766)
-    commands.add_parser("refresh")
+    commands.add_parser("refresh").add_argument("--discover-credential", type=Path)
     for name, fields in {
         "create": "org name", "member": "name role", "expert": "expert title",
         "grant": "name expert", "remove": "name expert", "revoke": "name",
         "watch": "expert source", "stage": "expert source file", "retire": "expert source", "pending": "",
-        "approve": "id revision", "reject": "id revision", "usage": "", "list": "",
+        "approve": "id revision", "reject": "id revision", "usage": "", "list": "", "meter": "", "budget": "",
         "ask": "expert question",
     }.items():
         sub = commands.add_parser(name)
@@ -72,6 +81,9 @@ def main():
             sub.add_argument("--credential", type=Path, required=True)
         if name in {"create", "member"}:
             sub.add_argument("--out", type=Path, required=True)
+        if name == "budget":
+            sub.add_argument("--limit", type=int)
+            sub.add_argument("--microusd", type=int)
         if name == "expert":
             sub.add_argument("--documentary", action="store_true")
         if name == "ask":

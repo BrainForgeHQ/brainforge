@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import sqlite3
 
-from .store import session
+from .store import session, QuotaExceeded
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -28,18 +28,24 @@ class Handler(BaseHTTPRequestHandler):
         if not auth.startswith("Bearer ") or len(auth) > 160:
             return self._send(401, {"error": "credential_required"})
         try:
-            if self.command == "POST" and self.path == "/v1/ask":
+            if self.command == "POST" and self.path in ("/v1/ask", "/v1/board"):
                 length = int(self.headers.get("Content-Length", "0"))
                 if not 0 < length <= 16384 or self.headers.get_content_type() != "application/json":
                     return self._send(400, {"error": "invalid_request"})
                 data = json.loads(self.rfile.read(length))
-                if not isinstance(data, dict) or set(data) - {"expert", "question", "signed_only"}:
+                key = "experts" if self.path == "/v1/board" else "expert"
+                if not isinstance(data, dict) or set(data) - {key, "question", "signed_only"}:
                     raise ValueError("Invalid request")
             elif self.command != "GET" or self.path != "/v1/experts":
                 return self._send(404, {"error": "not_found"})
             with session(auth[7:]) as org:
-                result = ({"experts": org.experts()} if self.command == "GET" else
-                          org.query(data["expert"], data["question"], data.get("signed_only", False)))
+                if self.command == "GET":
+                    result = {"experts": org.experts()}
+                else:
+                    method = org.board if key == "experts" else org.query
+                    result = method(data[key], data["question"], data.get("signed_only", False))
+        except QuotaExceeded:
+            return self._send(429, {"error": "monthly_quota_exceeded"})
         except PermissionError:
             return self._send(403, {"error": "access_denied"})
         except (ValueError, KeyError, TypeError, RecursionError):

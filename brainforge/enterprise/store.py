@@ -44,6 +44,10 @@ CREATE TABLE events(
 """
 
 
+class QuotaExceeded(ValueError):
+    pass
+
+
 def slug(value):
     if not isinstance(value, str) or not re.fullmatch("[a-z0-9][a-z0-9_-]{0,63}", value):
         raise ValueError("Use a short lowercase identifier")
@@ -177,6 +181,8 @@ class Workspace:
             raise PermissionError("Access denied")
         self.require(expert)
         slug(source)
+        if source.startswith("web-"):
+            raise ValueError("Reserved source")
         path = inbox_path(self.org, expert, source)
         path.parent.mkdir(mode=0o700, exist_ok=True)
         self.db.execute("INSERT INTO watches(expert,source,author) VALUES (?,?,?)",
@@ -189,7 +195,7 @@ class Workspace:
             raise PermissionError("Access denied")
         self.require(expert)
         slug(source)
-        validate(data)
+        validate_channel(source, channel, data)
         revision = digest([self.org, expert, source, data])
         last = self.db.execute("SELECT id,revision,state FROM versions WHERE expert=? AND source=? "
                                "ORDER BY id DESC LIMIT 1", (expert, source)).fetchone()
@@ -217,6 +223,7 @@ class Workspace:
         if row["author"] == self.user:
             raise PermissionError("A different owner must review this submission")
         if approve:
+            validate_channel(row["source"], row["channel"], json.loads(row["payload"]))
             author = self.db.execute("SELECT role FROM members WHERE name=? AND active=1",
                                      (row["author"],)).fetchone()
             if not author:
@@ -247,7 +254,10 @@ class Workspace:
         if (not isinstance(question, str) or not _tokens(question) or len(question) > 1200
                 or type(signed_only) is not bool):
             raise ValueError("Invalid question or filter")
-        result = {"expert": expert, "guidance": [], "notes": [], "withheld": []}
+        budget = self._meter()
+        if budget["limit"] is not None and budget["used"] >= budget["limit"]:
+            raise QuotaExceeded("Monthly expert quota reached")
+        result = {"references": [], "expert": expert, "guidance": [], "notes": [], "withheld": []}
         if profile["catalog"]:
             catalog = Catalog(Path("brains") / expert)
             answer = ask(catalog, expert, question, signed_only=signed_only)
@@ -266,18 +276,69 @@ class Workspace:
             for row in self.db.execute("SELECT * FROM versions WHERE expert=? AND state='approved'",
                                        (expert,)):
                 data = json.loads(row["payload"])
+                validate_channel(row["source"], row["channel"], data)
                 if digest([self.org, expert, row["source"], data]) != row["revision"]:
                     raise ValueError("Invalid source revision")
                 score = len(_tokens(data["terms"]) & _tokens(question))
                 if score:
                     matches.append((score, row["id"], {"source": row["source"], "version": row["id"],
                                     "revision": row["revision"], "locator": data["locator"],
-                                    "summary": data["summary"], "kind": "organization_note"}))
-            result["notes"] = [note for _, _, note in sorted(matches, reverse=True)[:5]]
+                                    "summary": data["summary"], "kind": "reference" if row["channel"] == "discovery" else "organization_note"}))
+            for _, _, note in sorted(matches, reverse=True):
+                bucket = result["references" if note["kind"] == "reference" else "notes"]
+                if len(bucket) < 5:
+                    bucket.append(note)
         supported = result["guidance"] or result["notes"]
         result["status"] = ("partial" if result["withheld"] else "supported") if supported else "insufficient_evidence"
         self.log("ask", expert, result["status"])
+        self.db.execute("INSERT INTO charges(actor,expert,microusd) VALUES (?,?,?)",
+                        (self.user, expert, budget["rate"]))
         return result
+
+    def board(self, experts, question, signed_only=False):
+        if (not isinstance(experts, list) or not 2 <= len(experts) <= 8
+                or any(not isinstance(e, str) for e in experts) or len(set(experts)) != len(experts)):
+            raise ValueError("Select 2–8 distinct experts")
+        for expert in experts:
+            self.require(expert)
+        budget = self._meter()
+        if budget["limit"] is not None and budget["used"] + len(experts) > budget["limit"]:
+            raise QuotaExceeded("Monthly expert quota reached")
+        positions = [self.query(e, question, signed_only) for e in experts]
+        tests = [{"expert": pos["expert"], "case": case["case"], "test": case["test"]}
+                 for pos in positions for case in pos["guidance"]]
+        statuses = {p["status"] for p in positions}
+        self.log("board", detail=str(len(positions)))
+        return {"positions": positions, "checks": tests,
+                "status": next(iter(statuses)) if len(statuses) == 1 else "partial"}
+
+    def _meter(self):
+        self.db.execute("CREATE TABLE IF NOT EXISTS budget (id INTEGER PRIMARY KEY, cap INTEGER, rate INTEGER)")
+        self.db.execute("CREATE TABLE IF NOT EXISTS charges (at TEXT DEFAULT CURRENT_TIMESTAMP, "
+                        "actor TEXT, expert TEXT, microusd INTEGER)")
+        config = self.db.execute("SELECT cap,rate FROM budget WHERE id=1").fetchone()
+        cap, rate = config or (None, None)
+        row = self.db.execute("SELECT strftime('%Y-%m','now'),count(*),count(microusd),sum(microusd) "
+                              "FROM charges WHERE at >= date('now','start of month')").fetchone()
+        return dict(month=row[0], used=row[1], priced=row[2], microusd=row[3], limit=cap, rate=rate)
+
+    def meter(self):
+        self.owner()
+        result = self._meter()
+        result["clients"] = [dict(row) for row in self.db.execute(
+            "SELECT actor,expert,count(*) AS units,sum(microusd) AS microusd FROM charges "
+            "WHERE at >= date('now','start of month') GROUP BY actor,expert ORDER BY actor,expert")]
+        return result
+
+    def configure(self, cap, rate):
+        self.owner()
+        for value in (cap, rate):
+            if value is not None and (type(value) is not int or not 0 <= value <= 10**9):
+                raise ValueError("Invalid monthly cap or unit cost")
+        self._meter()
+        self.db.execute("INSERT OR REPLACE INTO budget VALUES (1,?,?)", (cap, rate))
+        self.log("budget", detail=json.dumps([cap, rate]))
+        return self.meter()
 
     def usage(self):
         self.owner()
@@ -286,9 +347,18 @@ class Workspace:
             "WHERE operation='ask' GROUP BY expert,detail ORDER BY expert,detail")]
 
 
-def validate(data):
+def validate_channel(source, channel, data):
+    discovery = channel == "discovery"
+    if channel not in {"discovery", "watch", "manual"} or discovery != source.startswith("web-"):
+        raise ValueError("Invalid source channel")
+    validate(data, discovery=discovery)
+    if discovery and source != "web-" + digest(data["locator"])[:24]:
+        raise ValueError("Invalid web identifier")
+
+
+def validate(data, *, discovery=False):
     required = {"locator", "terms", "summary", "authorized"}
-    if (not isinstance(data, dict) or set(data) != required or data["authorized"] is not True
+    if (not isinstance(data, dict) or set(data) != required or data["authorized"] is not (False if discovery else True)
             or not all(isinstance(data[k], str) and 0 < len(data[k].strip()) <= 2000
                        for k in required - {"authorized"}) or not _tokens(data["terms"])):
         raise ValueError("Expected an authorized note with locator, terms and summary")

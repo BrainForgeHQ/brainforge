@@ -106,6 +106,7 @@ const titles = {
   library: "Conocimiento",
   history: "Decisiones",
   team: "Expertos internos",
+  reviews: "Revisión de fuentes",
   board: "Nuevo board",
   help: "Guía de Studio",
 };
@@ -461,6 +462,7 @@ function go(key, goal = "") {
       historyList(db.decisions);
   if (key === "board") board(goal);
   if (key === "team") team();
+  if (key === "reviews") reviews();
   if (key === "help") help();
   window.scrollTo(0, 0);
 }
@@ -501,3 +503,79 @@ document.addEventListener("keydown", (e) => {
 refresh()
   .then(() => go("home"))
   .catch((err) => (view.innerHTML = problem(err)));
+
+function reviews() {
+  const heading = head("Revisión de fuentes", "Comprueba la autoría y el contenido antes de incorporarlos a tu organización.");
+  view.innerHTML = heading + section("Acceso del responsable") +
+    `<div class="panel"><h3>Selecciona tu credencial local</h3>
+    <p>En el selector de macOS, pulsa ⇧⌘G y abre la carpeta .brainforge/keys del proyecto. Selecciona el archivo .owner de tu organización.</p>
+    <input type="file" id="ownerFile" aria-label="Credencial del responsable">
+    <div id="reviewError"></div></div>`;
+  const picker = $("ownerFile");
+  picker.onchange = async () => {
+    const file = picker.files[0];
+    if (!file) return;
+    try {
+      if (file.size > 160 || !file.name.endsWith(".owner")) throw Error("Selecciona un archivo .owner.");
+      const credential = (await file.text()).trim();
+      const data = await api("reviews", {credential});
+      if (picker.isConnected) show(data, credential);
+    } catch (err) {
+      if (picker.isConnected) $("reviewError").innerHTML = problem(err);
+    }
+  };
+
+  function show({org, items, meter}, credential) {
+    const refs = items.filter(r => r.channel === "discovery").length;
+    view.innerHTML = heading +
+      `<div class="tools"><b>${esc(org)} · ${items.length} pendientes</b><button id="lockReview">Cerrar revisión</button></div>
+      <p class="intro">${refs} referencias bibliográficas · ${items.length - refs} notas de conocimiento</p>` +
+      [...new Set(items.map(r => r.expert))].sort().map(id => {
+        const rows = items.filter(r => r.expert === id);
+        if (!rows.length) return "";
+        return section((getExpert(id)?.name || id) + " · " + rows.length) +
+          `<div class="list">${rows.map(r => `<button data-review="${r.id}">${portrait(id)}
+          <div><strong>${esc(r.payload.summary)}</strong><small>${r.channel === "discovery" ? "Referencia" : "Nota"} · ${esc(r.author)} · v${r.id}</small></div>
+          ${icon("chev")}</button>`).join("")}</div>`;
+      }).join("") + (!items.length ? '<p class="empty">No quedan propuestas pendientes.</p>' : "") +
+      section("Consumo · " + meter.month + " UTC") +
+      `<div class="panel"><h3>${meter.used} consultas a expertos · ${meter.limit == null ? "Sin límite" : "Límite de " + meter.limit}</h3>
+      <p>${meter.microusd == null ? "Sin costos registrados" : (meter.microusd / 1e6).toFixed(6) + " USD estimados para " + meter.priced + " consultas"}</p>
+      ${meter.clients.map(c => `<small>${esc(c.actor)} · ${esc(c.expert)} · ${c.units}</small>`).join("")}</div>`;
+    const lock = $("lockReview");
+    lock.onclick = reviews;
+    view.querySelectorAll("[data-review]").forEach(btn => {
+      btn.onclick = () => {
+        const r = items.find(x => x.id === Number(btn.dataset.review));
+        const ref = r.channel === "discovery";
+        modal(`<h2>${esc(getExpert(r.expert)?.name || r.expert)}</h2>
+          <small>Versión ${r.id} · ${esc(r.author)} · ${esc(r.submitted)} UTC</small>
+          <h3>${ref ? "Referencia bibliográfica" : "Nota de conocimiento"}</h3>
+          ${noteLink({url:r.payload.locator, source:r.payload.locator, summary:r.payload.summary})}
+          <p>${esc(r.payload.terms)}</p>
+          <p>${ref ? "La referencia solo sugerirá una lectura. Su título no sustentará respuestas." : "La nota aprobada podrá aparecer en consultas de tu organización."}</p>
+          <label class="tick"><input type="checkbox" id="verified">Verifiqué la fuente y autorizo este uso.</label>
+          <div class="tools"><button id="rejectSource">Descartar</button><button class="primary" id="acceptSource" disabled>Aprobar</button></div>
+          <div id="reviewStatus"></div>`);
+        const accept = $("acceptSource"), reject = $("rejectSource"), verified = $("verified");
+        verified.onchange = () => { accept.disabled = !verified.checked; };
+        async function decide(approve) {
+          if (approve && !verified.checked) return;
+          accept.disabled = reject.disabled = verified.disabled = true;
+          try {
+            const updated = await api("review", {credential, id:r.id, revision:r.revision, approve});
+            if (lock.isConnected) show(updated, credential);
+            if (accept.isConnected) popup.close();
+          } catch (err) {
+            if (accept.isConnected) $("reviewStatus").innerHTML = problem(err);
+          }
+        }
+        accept.onclick = () => decide(true);
+        reject.onclick = () => decide(false);
+        popup.addEventListener("close", () => {
+          if (accept.isConnected) content.replaceChildren();
+        }, {once:true});
+      };
+    });
+  }
+}

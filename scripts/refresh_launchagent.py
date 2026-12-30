@@ -13,6 +13,7 @@ LABEL = "local.brainforge.refresh"
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("operation", choices=["install", "remove"])
+    parser.add_argument("--discover-credential", type=Path)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     path = Path.home() / "Library/LaunchAgents" / (LABEL + ".plist")
@@ -29,6 +30,9 @@ def main():
     config = {"Label": LABEL, "ProgramArguments": [sys.executable, "-m", "brainforge.enterprise", "refresh"],
               "WorkingDirectory": str(root), "StartCalendarInterval": {"Hour": 7, "Minute": 30},
               "StandardOutPath": str(log), "StandardErrorPath": str(log), "Umask": 0o077}
+    if args.discover_credential:
+        credential = args.discover_credential.resolve(strict=True)
+        config["ProgramArguments"].extend(["--discover-credential", str(credential)])
     with path.open("xb") as stream:
         plistlib.dump(config, stream)
     subprocess.run(["launchctl", "bootstrap", domain, str(path)], check=True)

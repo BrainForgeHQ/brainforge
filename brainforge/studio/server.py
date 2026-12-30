@@ -4,6 +4,7 @@ import argparse
 import json
 import mimetypes
 import re
+import sqlite3
 import threading
 import uuid
 import webbrowser
@@ -11,6 +12,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from brainforge.enterprise.store import session
 from brainforge import decisions
 from brainforge.concepts import inspect_graph
 from brainforge.discovery import save
@@ -79,6 +81,22 @@ def draft(data):
 
 
 def dispatch(route, data):
+    if route in ("/api/reviews", "/api/review"):
+        token = data.get("credential")
+        if not isinstance(token, str) or len(token) > 160:
+            raise ValueError("Credencial inválida.")
+        try:
+            with session(token) as org:
+                org.owner()
+                if route == "/api/review":
+                    if type(data["approve"]) is not bool or type(data["id"]) is not int:
+                        raise ValueError("Decisión inválida.")
+                    org.decide(data["id"], data["revision"], data["approve"])
+                return {"org": org.org, "items": org.queue(), "meter": org.meter()}
+        except PermissionError:
+            raise ValueError("Revisa la credencial y los permisos de autor y revisor.") from None
+        except sqlite3.Error:
+            raise ValueError("No se pudo abrir la organización.") from None
     if route == "/api/workspace":
         return workspace()
     if route == "/api/decision":

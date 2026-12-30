@@ -128,14 +128,16 @@ def test_loopback_api(users):
         thread = Thread(target=server.serve_forever)
         thread.start()
 
-        def call(token=reader, headers=None, **extra):
+        def call(token=reader, headers=None, path="/v1/ask", **extra):
             conn = HTTPConnection(*server.server_address, timeout=5)
             try:
                 head = {"Content-Type": "application/json", **(headers or {})}
                 if token:
                     head["Authorization"] = "Bearer " + token
                 data = dict(expert="ops", question="inventario")
-                conn.request("POST", "/v1/ask", json.dumps({**data, **extra}), head)
+                if path == "/v1/board":
+                    del data["expert"]
+                conn.request("POST", path, json.dumps({**data, **extra}), head)
                 reply = conn.getresponse()
                 return reply.status, json.load(reply)
             finally:
@@ -150,9 +152,116 @@ def test_loopback_api(users):
             with store.session(owner) as org:
                 review(org)
             assert call()[1]["notes"][0]["summary"] == "Inicial"
+            board = dict(path="/v1/board", experts=["ops", "private"])
+            assert call(**board)[0] == 403
+            with store.session(owner) as org:
+                org.grant("api", "private")
+                org.configure(org.meter()["used"] + 2, 200)
+            status, response = call(**board)
+            assert status == 200 and response["status"] == "partial"
+            assert call(**board)[0] == 429
             with store.session(owner) as org:
                 org.revoke("api")
             assert call()[0] == 403
         finally:
             server.shutdown()
             thread.join()
+
+
+def test_board_quota_and_price_history(users):
+    owner, _, reader = users
+    with store.session(reader) as org:
+        with pytest.raises(PermissionError):
+            org.board(["ops", "private"], "inventario")
+        with pytest.raises(ValueError):
+            org.board(["ops", "ops"], "inventario")
+        with pytest.raises(PermissionError):
+            org.configure(100, 1)
+    with store.session(owner) as org:
+        org.grant("api", "private")
+        assert org.configure(1, 250)["used"] == 0
+    with store.session(reader) as org:
+        with pytest.raises(store.QuotaExceeded):
+            org.board(["ops", "private"], "inventario")
+    with store.session(owner) as org:
+        assert org.configure(2, 250)["used"] == 0
+    with store.session(reader) as org:
+        answer = org.board(["ops", "private"], "inventario")
+        assert len(answer["positions"]) == 2 and answer["status"] == "insufficient_evidence"
+        with pytest.raises(store.QuotaExceeded):
+            org.query("ops", "inventario")
+    with store.session(owner) as org:
+        counts = org.configure(None, 500)
+        assert counts["microusd"] == 500 and counts["used"] == 2
+        assert {r["actor"] for r in counts["clients"]} == {"api"}
+
+
+def test_discovery_and_studio(users, tmp_path):
+    from brainforge.enterprise.sources import INDEX, discover
+    from brainforge.studio.server import dispatch
+    owner, editor, reader = users
+    with store.session(owner) as org:
+        for expert in INDEX:
+            org.add(expert, expert, documentary=True)
+            for name in ("ed", "api"):
+                org.grant(name, expert)
+    key = tmp_path / "source.editor"
+    key.write_text(editor)
+    amazon = "https://www.aboutamazon.com/news/company-news/message-from-jeff-bezos"
+    nvidia = "https://blogs.nvidia.com/blog/new-architecture/"
+    pages = {
+        INDEX["bezos"]: f"<loc>{amazon}</loc><loc>https://www.aboutamazon.com.evil/news/from-jeff-bezos</loc>",
+        INDEX["jensen"]: f'<a href="{nvidia}"></a>' * 2,
+        amazon: f'<link rel="canonical" href="{amazon}"><meta name="author" content="Someone Else">'
+                '<meta property="og:title" content="Jeff Bezos">',
+        nvidia: f'<meta property="og:url" content="{nvidia}"><meta name="author" content="Jensen Huang">'
+                '<meta property="og:title" content="Zebracomputing">',
+    }
+    report = discover(key, pages.__getitem__)
+    assert report["jensen"]["pending"] == report["bezos"]["skipped"] == 1
+    assert discover(key, pages.__getitem__)["jensen"]["unchanged"] == 1
+    with pytest.raises(ValueError):
+        dispatch("/api/reviews", dict(credential=reader))
+    item, = dispatch("/api/reviews", dict(credential=owner))["items"]
+    with store.session(reader) as org:
+        assert not org.query("jensen", "zebracomputing")["references"]
+    with store.session(editor) as org:
+        with pytest.raises(ValueError):
+            org.stage("jensen", item["source"], NOTE)
+    decision = dict(credential=owner, id=item["id"], revision=item["revision"], approve=True)
+    assert not dispatch("/api/review", decision)["items"]
+    with pytest.raises(ValueError):
+        dispatch("/api/review", decision)
+    with store.session(reader) as org:
+        result = org.query("jensen", "zebracomputing")
+        assert result["references"][0]["locator"] == nvidia
+        assert result["status"] == "insufficient_evidence" and not result["notes"]
+        assert not org.query("jensen", "zebracomputing", True)["references"]
+    with store.session(owner) as org:
+        org.db.execute("UPDATE versions SET channel='manual'")
+        with pytest.raises(ValueError):
+            org.query("jensen", "zebracomputing")
+
+
+def test_discovery_progress_and_failure(users, tmp_path):
+    from brainforge.enterprise.sources import INDEX, discover
+    owner, editor, _ = users
+    with store.session(owner) as org:
+        org.add("jensen", "Huang", documentary=True)
+        org.grant("ed", "jensen")
+    key = tmp_path / "source.editor"
+    key.write_text(editor)
+    seen = set()
+
+    def read(url):
+        if url == INDEX["jensen"]:
+            return "".join(f'<a href="https://blogs.nvidia.com/blog/test-{i}/">' for i in range(22))
+        seen.add(url)
+        if url.endswith("test-0/"):
+            raise TimeoutError()
+        return ""
+
+    assert discover(key, read)["jensen"]["failed"] == 1
+    assert len(seen) == 20
+    discover(key, read)
+    assert len(seen) == 22

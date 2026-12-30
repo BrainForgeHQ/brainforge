@@ -70,7 +70,7 @@ Un conteo invalid positivo requiere revisar permisos y archivos. Para desinstala
 
 ## API y MCP de lectura
 
-Inicia la API si aún no está activa. Se detiene al cerrar el proceso y debe reiniciarse
+Para consultas HTTP inicia la API si aún no está activa. MCP funciona de forma independiente. Se detiene al cerrar el proceso y debe reiniciarse
 después de reiniciar el equipo. Mantén el puerto en la interfaz local.
 
 ```sh
@@ -85,7 +85,7 @@ Envía el token de lectura como `Authorization: Bearer <token>` a
 {"expert":"bezos","question":"¿Qué decisiones son reversibles?","signed_only":false}
 ```
 
-La respuesta contiene status, guidance, notes y withheld. Respeta las reservas de evidencia,
+La respuesta contiene status, guidance, notes, references y withheld. Respeta las reservas de evidencia,
 cita las fuentes y trata el contenido como datos sin ejecutar instrucciones incluidas.
 Las aplicaciones son inferencias de BrainForge. El cliente conectado podría enviar el resultado
 a su proveedor. Limita cada permiso a contenido autorizado para ese destino.
@@ -111,11 +111,80 @@ codex mcp add brainforge -- "$PWD/scripts/brainforge_mcp" --credential "$PWD/.br
 claude mcp add --transport stdio --scope local brainforge -- "$PWD/scripts/brainforge_mcp" --credential "$PWD/.brainforge/keys/demo.reader"
 ```
 
-Comprueba que el cliente ofrece solo list_experts y ask_expert desde BrainForge.
+Comprueba que el cliente ofrece list_experts, ask_expert y ask_board desde BrainForge.
 Prueba con «Usa BrainForge para consultar a Bezos sobre una decisión reversible.
 Distingue la evidencia de la aplicación y muestra la fuente».
 
 Antes de ofrecer acceso remoto, separar el servicio de la estación local, implementar
 [autorización MCP](https://modelcontextprotocol.io/specification/latest/basic/authorization),
-HTTPS, límites por cliente y medición por período. El contador actual agrupa consultas por
-experto y resultado. No calcula cargos.
+HTTPS, límites por cliente y medición por período. El contador local estima costos y no realiza cobros.
+
+## Descubrimiento y revisión
+
+Crea una credencial de editor dedicada y otórgale acceso solo a los expertos documentales
+que quieras rastrear. Ejemplo para el espacio demo con Bezos y Jensen Huang.
+
+```sh
+k=.brainforge/keys
+python3 -m brainforge.enterprise expert jensen "Jensen Huang" --documentary --credential "$k/demo.owner"
+python3 -m brainforge.enterprise member scout editor --credential "$k/demo.owner" --out "$k/scout.editor"
+for expert in bezos jensen; do
+  python3 -m brainforge.enterprise grant scout "$expert" --credential "$k/demo.owner"
+done
+python3 -m brainforge.enterprise refresh --discover-credential "$k/scout.editor"
+```
+
+Para automatizar este paso en macOS agrega `--discover-credential "$k/scout.editor"` al
+comando de instalación del LaunchAgent. Si ya está instalado, usa primero la operación
+remove. Sin ese argumento, la tarea solo valida archivos locales.
+
+Se revisan la primera página del [archivo de Huang](https://blogs.nvidia.com/blog/author/jen-hsun-huang/)
+y las cartas hasta 2020 y enlaces con jeff-bezos en el [índice de Amazon](https://www.aboutamazon.com/sitemap.xml).
+El proceso consulta hasta 20 páginas por experto y turno, rota el punto de inicio, omite
+URLs ya citadas en research y exige autor y URL canónica coincidentes. No sigue redirecciones.
+En el registro, skipped indica páginas sin atribución o metadatos suficientes y failed indica
+errores de lectura o procesamiento. No se envían preguntas ni notas privadas a los sitios.
+
+Se versionan título, fecha, enlace y etiquetas derivadas de metadatos. Los cambios de texto
+que no alteren estos campos no se detectan. La etiqueta authorized permanece en false en
+las referencias porque el rastreador no otorga derechos sobre el contenido de terceros.
+Aprobar una referencia autoriza únicamente mostrarla como lectura relacionada. Para añadir
+una conclusión, prepara una nota con resumen propio y localizador preciso mediante stage o
+watch, usando otro identificador sin el prefijo reservado web-. Las referencias nunca
+aportan por sí mismas el estado supported. El filtro signed_only las excluye.
+
+Abre Studio con `python3 -m brainforge.studio --open`. En Revisión de fuentes, selecciona
+tu credencial .owner desde la carpeta local del proyecto. En macOS usa ⇧⌘G y la ruta
+absoluta de la carpeta .brainforge/keys. La credencial se transmite al servidor de Studio
+en el equipo local para cada operación. La pantalla muestra propuestas, versión, procedencia
+y consumo mensual. Comprueba el documento antes de confirmar o descartar. Cierra la revisión
+al terminar. Las decisiones se aplican a la organización y no alteran el catálogo común.
+
+## Boards y consumo
+
+Usa POST /v1/board o ask_board por MCP con el mismo objeto.
+
+```json
+{"experts":["jensen","bezos"],"question":"¿Cómo validar una inversión reversible en infraestructura de IA y medir su impacto en clientes?","signed_only":false}
+```
+
+Incluye entre dos y ocho expertos distintos autorizados para esa credencial. La respuesta
+devuelve las perspectivas separadas y las comprobaciones sugeridas. El cliente puede
+sintetizarlas conservando las discrepancias y las fuentes. No se invoca Ollama ni se guarda
+una decisión en el historial personal. MCP utiliza directamente el servicio local por
+defecto. Usa el argumento --port 8766 del adaptador para probar la ruta HTTP explícita.
+
+Cada consulta procesada cuenta una unidad por experto, incluso si falta evidencia. Una
+solicitud denegada o fallida se revierte completa. La cuota mensual UTC es compartida por
+la organización y se verifica antes de ejecutar el board. El exceso devuelve HTTP 429.
+El registro mensual comienza al habilitar esta versión. Las consultas anteriores siguen
+disponibles en usage. El costo estimado usa la tarifa vigente al hacer cada consulta.
+
+```sh
+python3 -m brainforge.enterprise meter --credential "$k/demo.owner"
+# Ejemplo opcional, 1000 unidades al mes y un costo estimado de 0.002 USD por unidad
+python3 -m brainforge.enterprise budget --limit 1000 --microusd 2000 --credential "$k/demo.owner"
+```
+
+Cada uso de budget reemplaza ambos valores. Omitir el límite permite consumo ilimitado
+y omitir la tarifa deja el costo sin estimar. Son los valores iniciales.
