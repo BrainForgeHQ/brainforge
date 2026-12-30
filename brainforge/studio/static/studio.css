@@ -868,3 +868,42 @@ dialog,
     font-size: 26px;
   }
 }
+
+.reviewFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+.reviewFilters button {
+  padding: 8px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  background: white;
+}
+.reviewFilters button[aria-pressed="true"] {
+  background: var(--night);
+  color: white;
+}
+.reviewFilters button:disabled { opacity: .55; cursor: default; }
+.priority[data-priority="attention"] { color: #a53b17; font-weight: 800; }
+.priority[data-priority="novel"] { color: #236747; font-weight: 800; }
+.assessment {
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  padding: 16px;
+  border-radius: 12px;
+  margin: 16px 0;
+}
+.assessment dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  font-size: 13px;
+}
+.assessment dt { color: var(--muted); }
+.assessment dd { margin: 0; text-align: right; font-weight: 700; }

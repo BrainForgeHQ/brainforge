@@ -213,15 +213,21 @@ class Workspace:
 
     def queue(self):
         self.owner()
-        from .learning import eligible, BLOCKED
+        from .learning import eligible, BLOCKED, catalog_current
+        from .reviewer import assessments
+        reports = assessments(self)
         items = []
         for row in self.db.execute("SELECT * FROM versions WHERE state='pending' ORDER BY id"):
             data = json.loads(row["payload"])
             item = {**dict(row), "payload": data}
+            if report := reports.get((row["id"], row["revision"])):
+                item["assessment"] = report
             if row["channel"] == "extraction":
                 validate_channel(row["source"], row["channel"], data)
                 if data["relation"] in BLOCKED:
                     item["blocked"] = "La comparación requiere más evidencia. No se puede publicar."
+                elif not catalog_current(self, row["expert"], data):
+                    item["blocked"] = "El catálogo requiere una nueva revisión de esta propuesta."
                 elif not eligible(self, row["expert"], row["source"], data):
                     item["blocked"] = "Primero revisa y aprueba la referencia v" + str(data["parent"]) + "."
             items.append(item)

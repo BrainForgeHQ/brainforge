@@ -142,11 +142,14 @@ def discover(credential, read=fetch, *, extract=False):
                     selected.extend(learning.STANFORD + clip for clip in list(dict.fromkeys(clips))[:4])
                 except (OSError, ValueError, HTTPException):
                     counts["failed"] += 1
+        documents = {}
+        attempted = set()
         limited = set()
         for url in selected:
             host = url.split("/")[2]
             if host in limited:
                 continue
+            attempted.add(url)
             try:
                 page = read(url)
                 if url.startswith(learning.STANFORD + "/av/"):
@@ -168,6 +171,7 @@ def discover(credential, read=fetch, *, extract=False):
                     result = org.stage(expert, source, note, channel="discovery")
                     counts[result["status"]] += 1
                 if extract:
+                    documents[url] = (note, learning.passages(expert, NAMES[expert], url, page))
                     with store.session(token) as org:
                         parent = org.db.execute("SELECT state FROM versions WHERE id=?", (result["id"],)).fetchone()
                     if parent["state"] in ("approved", "pending"):
@@ -179,4 +183,8 @@ def discover(credential, read=fetch, *, extract=False):
                     limited.add(host)
             except (OSError, ValueError, HTTPException):
                 counts["failed"] += 1
+        if extract:
+            from .reviewer import review
+            counts["review"] = review(token, expert, documents, attempted=attempted)
+            counts["failed"] += counts["review"]["failed"]
     return report

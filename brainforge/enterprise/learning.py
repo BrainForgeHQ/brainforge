@@ -121,12 +121,16 @@ def propose(rows, catalog, chat):
             "baseline": catalog.get(check["related"], "")}
 
 
+def reading_digest(parent, rows, catalog):
+    return digest([parent, rows, catalog, DEFAULT_MODEL, EXTRACT, CHECK])
+
+
 def learn(token, expert, name, page, note, parent, chat=local_chat):
     url = note["locator"]
     rows = passages(expert, name, url, page)
     catalog = rules(expert)
     source = "rule-" + digest(url)[:24]
-    fingerprint = digest([parent, rows, catalog, DEFAULT_MODEL, EXTRACT, CHECK])
+    fingerprint = reading_digest(parent, rows, catalog)
     def current_parent(org):
         return org.db.execute("SELECT 1 FROM versions WHERE id=? AND expert=? AND channel='discovery' "
                               "AND state IN ('approved','pending') AND revision=?",
@@ -138,6 +142,8 @@ def learn(token, expert, name, page, note, parent, chat=local_chat):
             return "obsolete"
         org.db.execute("CREATE TABLE IF NOT EXISTS readings (expert TEXT, source TEXT, fingerprint TEXT, "
                        "done INTEGER, PRIMARY KEY(expert,source))")
+        org.db.execute("CREATE TABLE IF NOT EXISTS reading_catalogs (fingerprint TEXT PRIMARY KEY, catalog_hash TEXT)")
+        org.db.execute("INSERT OR IGNORE INTO reading_catalogs VALUES (?,?)", (fingerprint, digest(catalog)))
         last = org.db.execute("SELECT * FROM readings WHERE expert=? AND source=?", (expert, source)).fetchone()
         if last and last["fingerprint"] == fingerprint and last["done"]:
             return "cached"
@@ -174,8 +180,16 @@ def validate(source, data):
         raise ValueError("Invalid extraction")
 
 
+def catalog_current(org, expert, data):
+    if not org.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='reading_catalogs'").fetchone():
+        return False
+    row = org.db.execute("SELECT catalog_hash FROM reading_catalogs WHERE fingerprint=?",
+                         (data["fingerprint"],)).fetchone()
+    return bool(row and row["catalog_hash"] == digest(rules(expert)))
+
+
 def eligible(org, expert, source, data):
-    if data["relation"] in BLOCKED:
+    if data["relation"] in BLOCKED or not catalog_current(org, expert, data):
         return False
     parent = org.db.execute("SELECT * FROM versions WHERE id=? AND expert=? AND revision=? "
                             "AND channel='discovery' AND state='approved'",

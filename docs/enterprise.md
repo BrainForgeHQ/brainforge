@@ -246,3 +246,42 @@ local y con insufficient_evidence falta cobertura. En esos casos se conserva el 
 El consumo de las consultas a expertos se registra antes de generar la síntesis, aunque
 la síntesis se retenga. Si cambian los permisos o resultados durante la generación, la
 respuesta se cancela. No se cobran unidades extra por la síntesis.
+
+## Agente de revisión previa
+
+Al finalizar cada ciclo con `--learn`, el editor ejecuta una revisión orientativa de las
+versiones pendientes de cada experto documental autorizado. Los resultados se guardan en
+la base local de esa organización. Para consultarlos abre **Revisión de fuentes** en Studio
+o usa la credencial del responsable desde la raíz del proyecto.
+
+```sh
+python3 -m brainforge.enterprise pending --credential .brainforge/keys/personal.owner
+```
+
+En Studio usa el filtro **Atención** para revisar primero los casos dudosos. Abre el
+modelo, comprueba el fragmento señalado en la propuesta y contrástalo con el localizador
+del original. Si falta respaldo, descarta la propuesta o conserva la versión pendiente
+hasta disponer de evidencia. Una referencia verificada solo confirma la procedencia y la
+presencia de texto. El agente no publica, descarta ni da permiso de uso.
+
+| Tipo | Control | Resultado |
+|---|---|---|
+| Referencia | Contrasta los metadatos y la disponibilidad de pasajes atribuidos en el rastreo | Referencia verificada o requiere atención |
+| Modelo | Verifica origen, versión, pasaje y catálogo. Evalúa fidelidad, calidad, novedad frente a las reglas editoriales, aplicabilidad y evidencia | Atención, posible novedad o coincidencia |
+| Nota interna | Comprueba el formato y, para archivos vigilados, la versión del archivo | Revisión manual, sin enviar la nota a Ollama ni abrir su enlace |
+
+Para cada modelo, una segunda llamada al mismo modelo local busca una afirmación que vaya
+más allá del pasaje. Solo se muestra como fragmento si está literalmente en la propuesta.
+Una discrepancia con la extracción, una objeción o evidencia insuficiente elevan la
+prioridad. Ambas llamadas pueden compartir errores. Una coincidencia no constituye una
+aprobación y una discrepancia no demuestra una contradicción. El filtro **Novedades**
+muestra únicamente propuestas nuevas sin alertas. Una alerta orientativa no impide por sí
+sola una decisión del responsable. Siguen vigentes los bloqueos de la extracción, la
+revisión por otra identidad y la dependencia de la referencia aprobada.
+
+La evaluación se identifica por versión, contenido comparado, catálogo e instrucciones.
+El registro de la tarea distingue revisiones procesadas (checked), reutilizadas (cached),
+fuentes fuera del lote de este ciclo (deferred), cambios durante el proceso (obsolete) y
+errores (failed). Una fuente fuera del lote conserva la evaluación anterior con su fecha.
+Una revisión incompleta por fallo local se reintenta en el próximo ciclo. El historial de
+evaluaciones no se expone mediante la API de consultas ni las herramientas MCP de lectura.

@@ -525,18 +525,47 @@ function reviews() {
     }
   };
 
-  function show({org, items, meter}, credential) {
+  const priorities = {attention:"Requiere atención", novel:"Posible novedad", standard:"Coincidencia",
+    local:"Revisión manual", reference:"Referencia verificada", pending:"Sin evaluar"};
+  const priority = r => r.assessment?.priority || "pending";
+  const criteria = {fidelity:"Fidelidad", quality:"Calidad", novelty:"Novedad frente al catálogo",
+    application:"Aplicabilidad", evidence:"Evidencia"};
+  const findings = {faithful:"Fiel al pasaje", overreach:"Excede el pasaje", uncertain:"Incierta",
+    clear:"Clara", unclear:"Poco clara", new:"Posible novedad", overlap:"Coincidencia",
+    context:"Otro contexto", conflict:"Posible contradicción", actionable:"Comprobable",
+    vague:"Poco concreta", sufficient:"Suficiente", insufficient:"Insuficiente"};
+
+  function assessment(r) {
+    const a = r.assessment;
+    if (!a) return "";
+    return `<section class="assessment"><small>${a.model ? "Agente local" : "Control de procedencia"} · ${esc(a.checked)} UTC</small>
+      <h3>${esc(priorities[priority(r)])}</h3><p>${esc(a.reason)}</p>
+      ${a.objection ? `<p><b>Revisar en la propuesta</b> · «${esc(a.objection)}»</p>` : ""}
+      ${a.model ? `<dl>${Object.entries(criteria).map(([k, title]) =>
+        `<dt>${title}</dt><dd>${esc(findings[a[k]])}${k === "novelty" && a.related ? " · " + esc(a.related) : ""}</dd>`).join("")}</dl>
+        <small>${esc(a.model)} · Evaluación orientativa</small>` : ""}</section>`;
+  }
+
+  function show(state, credential, filter = "all") {
+    const {org, items, meter} = state;
+    const filters = {all:"Todas", attention:"Atención", models:"Modelos", novel:"Novedades", local:"Manuales"};
+    const matches = key => items.filter(r => key === "all" || (key === "models" ? r.channel === "extraction" : priority(r) === key));
+    if (!matches(filter).length) filter = "all";
+    const rank = r => Object.keys(priorities).indexOf(priority(r));
+    const visible = matches(filter).sort((a,b) => rank(a)-rank(b));
     const rules = items.filter(r => r.channel === "extraction").length;
     const refs = items.filter(r => r.channel === "discovery").length;
     view.innerHTML = heading +
       `<div class="tools"><b>${esc(org)} · ${items.length} pendientes</b><button id="lockReview">Cerrar revisión</button></div>
       <p class="intro">${refs} referencias bibliográficas · ${rules} modelos propuestos · ${items.length - refs - rules} notas</p>` +
-      [...new Set(items.map(r => r.expert))].sort().map(id => {
-        const rows = items.filter(r => r.expert === id);
+      `<div class="reviewFilters" role="group" aria-label="Filtrar propuestas">${Object.entries(filters).map(([key, label]) =>
+        `<button data-filter="${key}" aria-pressed="${key === filter}" ${matches(key).length ? "" : "disabled"}>${label} · ${matches(key).length}</button>`).join("")}</div>` +
+      [...new Set(visible.map(r => r.expert))].map(id => {
+        const rows = visible.filter(r => r.expert === id);
         if (!rows.length) return "";
         return section((getExpert(id)?.name || id) + " · " + rows.length) +
           `<div class="list">${rows.map(r => `<button data-review="${r.id}">${portrait(id)}
-          <div><strong>${esc(r.payload.summary)}</strong><small>${r.channel === "discovery" ? "Referencia" : r.channel === "extraction" ? (r.blocked ? "Modelo en espera" : "Modelo propuesto") : "Nota"} · ${esc(r.author)} · v${r.id}</small></div>
+          <div><strong>${esc(r.payload.summary)}</strong><small>${r.channel === "discovery" ? "Referencia" : r.channel === "extraction" ? (r.blocked ? "Modelo en espera" : "Modelo propuesto") : "Nota"} · v${r.id} · <span class="priority" data-priority="${esc(priority(r))}">${esc(priorities[priority(r)])}</span></small></div>
           ${icon("chev")}</button>`).join("")}</div>`;
       }).join("") + (!items.length ? '<p class="empty">No quedan propuestas pendientes.</p>' : "") +
       section("Consumo · " + meter.month + " UTC") +
@@ -545,6 +574,9 @@ function reviews() {
       ${meter.clients.map(c => `<small>${esc(c.actor)} · ${esc(c.expert)} · ${c.units}</small>`).join("")}</div>`;
     const lock = $("lockReview");
     lock.onclick = reviews;
+    view.querySelectorAll("[data-filter]").forEach(btn => {
+      btn.onclick = () => show(state, credential, btn.dataset.filter);
+    });
     view.querySelectorAll("[data-review]").forEach(btn => {
       btn.onclick = () => {
         const r = items.find(x => x.id === Number(btn.dataset.review));
@@ -557,6 +589,7 @@ function reviews() {
           <h3>${model ? "Modelo mental propuesto" : ref ? "Referencia bibliográfica" : "Nota de conocimiento"}</h3>
           ${noteLink({url:r.payload.locator, source:r.payload.locator, summary:r.payload.summary})}
           <p>${esc(r.payload.terms)}</p>
+          ${assessment(r)}
           ${model ? `<h3>${esc(labels[model.relation])} · referencia v${model.parent}</h3>
           <p>${esc(model.reason)}</p>
           ${model.baseline ? `<small>Regla del catálogo · ${esc(model.related)}</small><p>${esc(model.baseline)}</p>` : ""}
@@ -575,7 +608,7 @@ function reviews() {
           accept.disabled = reject.disabled = verified.disabled = true;
           try {
             const updated = await api("review", {credential, id:r.id, revision:r.revision, approve});
-            if (lock.isConnected) show(updated, credential);
+            if (lock.isConnected) show(updated, credential, filter);
             if (accept.isConnected) popup.close();
           } catch (err) {
             if (accept.isConnected) $("reviewStatus").innerHTML = problem(err);
