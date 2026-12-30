@@ -1,0 +1,3 @@
+- [Jensen Huang](https://commons.wikimedia.org/wiki/File:Jensen_Huang_Stanford_2026-04-30_010_%28cropped%29.jpg) · Anderseidesvik · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Wikimedia thumbnail, circular display in CSS.
+- [Jeff Bezos](https://commons.wikimedia.org/wiki/File:260202-D-PM193-2205_SECWAR_Arsenal_of_Freedom_Tour_-_Florida_%283x4_cropped_on_Bezos_and_rotated%29.jpg) · MC1 Alexander Kubitza · Public domain. Wikimedia thumbnail, circular display in CSS.
+- Manrope · SIL Open Font License, see FONT-LICENSE.txt.

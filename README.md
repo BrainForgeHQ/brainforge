@@ -1,6 +1,25 @@
 # Brainforge
 Building the Cognitive Infrastructure for Digital Experts
 
+## BrainForge Studio
+
+From the repository root, run `python3 -m brainforge.studio --open`.
+The Spanish workspace runs at http://127.0.0.1:8765/ by default. Use
+`--port` to change it. Stop the foreground server with Ctrl+C.
+
+Browse expert profiles, evidence, mental models and decision history locally.
+The board preview works offline with literal matches. Semantic expansion and
+live deliberation use the local Ollama model. Saving a reviewed proposal
+requires an explicit selection and category.
+
+**Single-user prototype.** Loopback access does not isolate accounts or
+local processes. Drafts and board records are unencrypted. Use anonymized
+examples on a trusted device. Internal drafts under `.brainforge/drafts/`
+are separate from active profiles. Audience and consent entries document
+intent. Production publication requires identity and permission checks,
+human approval, retention controls and revocation. Do not expose this
+server over a network. See [asset credits](brainforge/studio/static/CREDITS.md).
+
 ## Orchestrate a documentary board
 
 Run from the repository root. The first command previews selection offline.

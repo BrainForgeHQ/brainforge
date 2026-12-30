@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BrainForge Studio</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="studio.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <aside id="side">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" id="mark" aria-hidden="true"></svg>BrainForge
+        <small>Studio</small>
+      </div>
+      <button class="new" data-go="board">
+        <i data-icon="plus"></i>Nuevo board
+      </button>
+      <nav>
+        <button data-go="home"><i data-icon="home"></i>Inicio</button>
+        <button data-go="experts"><i data-icon="people"></i>Expertos</button>
+        <button data-go="library">
+          <i data-icon="layers"></i>Conocimiento
+        </button>
+        <button data-go="history"><i data-icon="history"></i>Decisiones</button>
+      </nav>
+      <div class="line"></div>
+      <p class="label">Organización</p>
+      <nav>
+        <button data-go="team">
+          <i data-icon="building"></i>Expertos internos
+        </button>
+      </nav>
+      <div class="bottom">
+        <button data-go="help"><i data-icon="help"></i>Guía de Studio</button>
+        <div class="line"></div>
+        <div class="account">
+          <b id="initial"></b>
+          <div><span id="username"></span><small>Espacio personal</small></div>
+        </div>
+      </div>
+    </aside>
+    <div id="shell">
+      <header>
+        <button class="mobile" id="menu" aria-label="Menú">
+          <i data-icon="menu"></i>
+        </button>
+        <div class="crumb">
+          <i data-icon="panel"></i>Studio <span>/</span>
+          <strong id="where">Inicio</strong>
+        </div>
+        <button id="search">
+          <i data-icon="search"></i>Buscar <kbd>⌘ K</kbd>
+        </button>
+        <span class="online">Modo local</span>
+      </header>
+      <main id="view"><p>Cargando el espacio local…</p></main>
+    </div>
+    <dialog id="popup">
+      <button id="close" aria-label="Cerrar"><i data-icon="x"></i></button>
+      <div id="content"></div>
+    </dialog>
+  </body>
+</html>
