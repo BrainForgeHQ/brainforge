@@ -15,9 +15,17 @@ from brainforge.research import research
 from brainforge.semantic import reason, local_chat
 from brainforge.concepts import inspect_graph, audit
 from brainforge.consolidation import consolidate
+from brainforge.evaluation import evaluate
 from brainforge.speakers import attributed
 from brainforge.importers.youtube_importer import YouTubeImporter
 from brainforge.pipelines.youtube import forge_asset
+
+
+def _sync(catalog, expert, *, model):
+    result = consolidate(catalog, expert, model=model)
+    if (catalog.root / "evaluation" / f"{expert}.json").is_file():
+        result["evaluation"] = evaluate(catalog, expert)
+    return result
 
 
 def _forge(args):
@@ -43,7 +51,7 @@ def _forge(args):
         "knowledge_units": len(brain.knowledge_units),
     }
     if args.consolidate:
-        result["consolidation"] = consolidate(catalog, args.consolidate, model=args.model)
+        result["consolidation"] = _sync(catalog, args.consolidate, model=args.model)
     return result
 
 
@@ -66,6 +74,10 @@ def main(argv=None):
         graph.add_argument("--signed-only", action="store_true")
         if name == "audit":
             graph.add_argument("--model", default=DEFAULT_MODEL)
+    check = commands.add_parser("evaluate")
+    check.add_argument("--expert", required=True)
+    check.add_argument("--semantic", action="store_true")
+    check.add_argument("--model", default=DEFAULT_MODEL)
     sync = commands.add_parser("consolidate")
     sync.add_argument("--expert", required=True)
     sync.add_argument("--model", default=DEFAULT_MODEL)
@@ -103,13 +115,18 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.command == "forge":
-            print(json.dumps(_forge(args), ensure_ascii=False, indent=2))
+            result = _forge(args)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            if result.get("consolidation", {}).get("evaluation", {}).get("failed"):
+                raise SystemExit(1)
             return
         if not args.catalog:
             parser.error("--catalog is required except for forge")
         catalog = Catalog(args.catalog)
         if args.command == "consolidate":
-            result = consolidate(catalog, args.expert, model=args.model)
+            result = _sync(catalog, args.expert, model=args.model)
+        elif args.command == "evaluate":
+            result = evaluate(catalog, args.expert, semantic=args.semantic, model=args.model)
         elif args.command == "discover":
             def progress(done, total, count):
                 if done == total or done % 10 == 0:
@@ -145,6 +162,8 @@ def main(argv=None):
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, ensure_ascii=False, indent=2))
+    if args.command in {"evaluate", "consolidate"} and result.get("evaluation", result).get("failed"):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

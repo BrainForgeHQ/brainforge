@@ -1,0 +1,170 @@
+{
+  "different_context": [
+    [
+      "https://youtu.be/Hrbq66XqtCo?t=2079",
+      "https://youtu.be/Hrbq66XqtCo?t=4039"
+    ]
+  ],
+  "editorial": [
+    {
+      "id": "agents",
+      "question": "¿Cómo diseñar la memoria de agentes?",
+      "status": "supported",
+      "cases": [
+        "agents"
+      ],
+      "sources": [
+        "https://youtu.be/gwW8GKwHB3I?t=219",
+        "https://youtu.be/PY6TSu3U1Rg?t=518",
+        "https://youtu.be/PY6TSu3U1Rg?t=385"
+      ]
+    },
+    {
+      "id": "inference",
+      "question": "¿Cómo comparar el costo de inferencia?",
+      "status": "supported",
+      "cases": [
+        "inference"
+      ],
+      "sources": [
+        "https://youtu.be/Hrbq66XqtCo?t=2079",
+        "https://youtu.be/Hrbq66XqtCo?t=4039",
+        "https://youtu.be/k-xtmISBCNE?t=128",
+        "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=At%20the%20foundation%20is%20energy"
+      ]
+    },
+    {
+      "id": "capacity",
+      "question": "¿Qué limita la capacidad de un clúster de GPU?",
+      "signed_only": true,
+      "status": "supported",
+      "cases": [
+        "capacity"
+      ],
+      "sources": [
+        "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=At%20the%20foundation%20is%20energy",
+        "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=Above%20chips%20is%20infrastructure",
+        "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=Above%20energy%20are%20the%20chips"
+      ]
+    },
+    {
+      "id": "leadership",
+      "question": "¿Cómo mejorar la comunicación entre equipos?",
+      "status": "supported",
+      "cases": [
+        "leadership"
+      ],
+      "sources": [
+        "https://youtu.be/8FOdAc_i_tM?t=1071",
+        "https://youtu.be/GFzfOT3Yr-I?t=627",
+        "https://youtu.be/3pY0KWwVAV4?t=1859"
+      ]
+    },
+    {
+      "id": "market",
+      "question": "¿Cómo elegir un mercado para una startup?",
+      "status": "supported",
+      "cases": [
+        "market"
+      ],
+      "sources": [
+        "https://youtu.be/pE6sw_E9Gh0?t=2493",
+        "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=At%20the%20top%20are%20applications"
+      ]
+    },
+    {
+      "id": "robotics",
+      "question": "¿Dónde sirve la simulación en robótica?",
+      "status": "supported",
+      "cases": [
+        "robotics"
+      ],
+      "sources": [
+        "https://youtu.be/7ARBJQn6QkM?t=1507",
+        "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=Above%20infrastructure%20are%20the%20models"
+      ]
+    },
+    {
+      "id": "platform",
+      "question": "¿Qué aporta el ecosistema de CUDA?",
+      "status": "supported",
+      "cases": [
+        "platform"
+      ],
+      "sources": [
+        "https://youtu.be/3hptKYix4X8?t=3892",
+        "https://youtu.be/vif8NQcjVf0?t=4683"
+      ]
+    },
+    {
+      "id": "specialization",
+      "question": "¿Cuándo conviene la especialización de modelos abiertos?",
+      "status": "supported",
+      "cases": [
+        "specialization"
+      ],
+      "sources": [
+        "https://youtu.be/Ww9SkW0Em58?t=255",
+        "https://youtu.be/GxBrMX1NPiQ?t=1038"
+      ]
+    },
+    {
+      "id": "work",
+      "question": "¿Cómo medir productividad en programación?",
+      "status": "supported",
+      "cases": [
+        "work"
+      ],
+      "sources": [
+        "https://youtu.be/m1wfJOqDUv4?t=1514",
+        "https://youtu.be/ZQezPbUx0M8?t=846"
+      ]
+    },
+    {
+      "id": "restricted",
+      "question": "¿Cómo liderar equipos?",
+      "signed_only": true,
+      "status": "insufficient_evidence",
+      "withheld": [
+        "leadership"
+      ]
+    },
+    {
+      "id": "mixed",
+      "question": "¿Cómo planear infraestructura y liderazgo?",
+      "signed_only": true,
+      "status": "partial",
+      "cases": [
+        "capacity"
+      ],
+      "withheld": [
+        "leadership"
+      ],
+      "sources": [
+        "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=At%20the%20foundation%20is%20energy"
+      ]
+    },
+    {
+      "id": "unrelated",
+      "question": "¿Cuántas lunas tiene Marte?",
+      "status": "no_match"
+    }
+  ],
+  "semantic": [
+    {
+      "id": "energy",
+      "question": "Según el artículo de las cinco capas, ¿por qué la generación de resultados en tiempo real depende de la electricidad?",
+      "signed_only": true,
+      "status": "generated",
+      "sources": [
+        "https://blogs.nvidia.com/blog/ai-5-layer-cake/#:~:text=At%20the%20foundation%20is%20energy"
+      ]
+    },
+    {
+      "id": "unrelated",
+      "question": "¿Cuántas lunas tiene Marte?",
+      "signed_only": true,
+      "status": "insufficient_evidence"
+    }
+  ]
+}

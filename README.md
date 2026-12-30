@@ -311,3 +311,32 @@ classifications. Use a new model tag when replacing model weights.
 New proposals stay in the per-video ledger, even without a matching rule.
 Run discovery separately to group them into new candidate principles. Neither
 command edits approved models or automatically changes expert responses.
+
+### Continuous expert evaluation
+
+```sh
+python3 -m brainforge.cli.main --catalog brains/jensen evaluate --expert jensen
+python3 -m brainforge.cli.main --catalog brains/jensen evaluate --expert jensen --semantic
+```
+
+The CLI runs the editorial suite after `consolidate` and `forge --consolidate`
+when `evaluation/<expert>.json` exists, including on unchanged imports.
+A failed check exits with code 1 after printing the result. The consolidated
+snapshot remains available for review. Candidate challenges and changed
+anchors appear separately in `pending_review` and require human review.
+
+Each question specifies an expected status, exact case and withheld lists,
+and a minimum set of source URLs. Signed questions reject unsigned evidence.
+The graph check flags opposing claims with overlapping or missing context
+and checks that designated source pairs retain their distinct conditions.
+The optional semantic suite calls local Ollama. Jensen's two signed-source
+questions check citation and abstention behavior. They cannot establish
+general accuracy or validate every claim in generated prose.
+
+Local reports under `assets/imports/evaluations/<expert>/` include the
+consolidation revision and individual results. Each question set, mode and
+model tag has its own first-run baseline. The CLI compares against both
+that baseline and the preceding run. Improvements and regressions count
+changes in pass status. Other differences appear under `changed`.
+Identical observations share one history file. The first run establishes
+a reference even if some checks fail.
