@@ -10,7 +10,7 @@ import sqlite3
 import uuid
 from zoneinfo import ZoneInfo
 
-from brainforge.studio import chair, learning
+from brainforge.studio import chair, institution, learning
 
 ROOT = Path(".brainforge/councils")
 
@@ -82,7 +82,13 @@ def readings(plan, raw):
         if number is not None and (type(number) not in (float, int) or abs(number) > 1e15
                                    or not math.isfinite(number)):
             raise ValueError("Medición inválida.")
-    return dict(zip(plan["metrics"], raw))
+    values = dict(zip(plan["metrics"], raw))
+    for label, (low, high, whole) in plan["council"].get("bounds", {}).items():
+        value = values.get(label)
+        if value is not None and (value < low or (high is not None and value > high)
+                                  or (whole and int(value) != value)):
+            raise ValueError("Revisa el intervalo o la unidad del indicador " + label)
+    return values
 
 
 def review(plan, items, meetings, today):
@@ -139,6 +145,7 @@ def dispatch(action, data, *, now=None):
             if not row:
                 raise ValueError("Registro desconocido.")
             return json.loads(row[0])
+        library = institution.load(ROOT, settings["id"])
         rev = db.execute("SELECT coalesce(max(revision),0) FROM history").fetchone()[0]
         latest = db.execute("SELECT body FROM history WHERE kind!='review' ORDER BY revision DESC LIMIT 1").fetchone()
         items = json.loads(latest[0])["items"] if latest else seed(plan)
@@ -152,6 +159,10 @@ def dispatch(action, data, *, now=None):
             elif day < monday.isoformat():
                 meetings.append(json.loads(body))
                 break
+        def current_report(trials):
+            report = learning.enrich(review(plan, items, meetings, today), trials, today)
+            return institution.enrich(report, library)
+
         if action in ("meeting", "commitment", "forecast", "outcome"):
             if type(data.get("revision")) is not int or data["revision"] != rev:
                 raise ValueError("El consejo cambió en otra ventana. Recarga antes de guardar.")
@@ -161,6 +172,9 @@ def dispatch(action, data, *, now=None):
                 if action == "forecast":
                     value = learning.predict(plan, items, data, today, trials)
                     title = value["task"]
+                    if library:
+                        query = " ".join((title, value["context"], value["metric"]))
+                        record["institution"] = [institution.snapshot(c) for c in institution.retrieve(library, query, 3)]
                 else:
                     value = learning.evaluate(trials, data, today)
                     title = next(t["task"] for t in trials if t["id"] == value["forecast"])
@@ -174,6 +188,9 @@ def dispatch(action, data, *, now=None):
                               focus=text(data["focus"], 900), dissent=text(data["dissent"], 1200, True),
                               metrics=readings(plan, data["metrics"]), participants=text(data["participants"], 500),
                               board=plan["members"], objective=plan["objective"], chairman=plan["chairman"])
+                if library:
+                    query = " ".join(record[k] for k in ("title", "decision", "focus", "dissent"))
+                    record["institution"] = [institution.snapshot(c) for c in institution.retrieve(library, query)]
                 if data.get("followup"):
                     if not isinstance(data["followup"], dict):
                         raise ValueError("Compromiso no válido.")
@@ -190,8 +207,7 @@ def dispatch(action, data, *, now=None):
             if existing:
                 return json.loads(existing[0])
             record = dict(day=today.isoformat(), recorded=moment.isoformat(), title="Revisión semanal",
-                          report=learning.enrich(review(plan, items, meetings, today),
-                                                 learning.load(db, today), today), items=items)
+                          report=current_report(learning.load(db, today)), items=items)
         elif action != "state":
             raise ValueError("Acción desconocida.")
         if action != "state":
@@ -206,9 +222,15 @@ def dispatch(action, data, *, now=None):
         if friday == today and moment.hour >= 9:
             friday += timedelta(days=7)
         trials = learning.load(db, today)
+        if library:
+            topics = settings.get("metric_topics", {})
+            library["by_metric"] = {
+                label: [c["id"] for c in institution.retrieve(library, topics.get(label, label), 2)]
+                for label in plan["metrics"]
+            }
         return dict(trials=trials, name=settings["name"], objective=plan["objective"], members=plan["members"], today=today.isoformat(), next=friday.isoformat(),
                     revision=rev, history=history, items=items, last=meetings[0] if meetings else None,
-                    review=learning.enrich(review(plan, items, meetings, today), trials, today))
+                    library=library, review=current_report(trials))
 
 
 if __name__ == "__main__":

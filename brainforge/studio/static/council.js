@@ -68,7 +68,9 @@ async function councilPage() {
       const item=eligible.find(a=>a.id===form.elements.namedItem("item").value);
       const m=state.review.metrics.find(x=>x.label===form.elements.metric.value);
       const prior=state.review.learning.lessons.filter(x=>x.item===item.id||x.metric===m.label);
-      $("precedents").innerHTML=para(item.test)+(m.value!=null?para("Última acta · "+dateLabel(state.review.last)+" · "+fmt(m.value)):"")+
+      const refs=state.library?.by_metric?.[m.label] || [];
+      const linked=state.library?.cards.filter(c=>refs.includes(c.id)) || [];
+      $("precedents").innerHTML=para(item.test)+institutionalBrief(linked)+(m.value!=null?para("Última acta · "+dateLabel(state.review.last)+" · "+fmt(m.value)):"")+
         prior.slice(0,3).map(t=>`<div class="note"><b>Antecedente #${t.id} · ${outcomeText(t)}</b>${para(t.context)}${para(t.lesson)}${para(t.advice)}</div>`).join("");
     };
     form.elements.namedItem("item").onchange=recall;
@@ -118,6 +120,7 @@ async function councilPage() {
         "<p>Todavía no se ha registrado la reunión inicial.</p>"}
       ${r.warnings.map(w=>`<p><b>•</b> ${esc(w)}</p>`).join("")}
       <details><summary>Preguntas para la próxima sesión</summary><ol>${r.agenda.map(q=>`<li>${esc(q)}</li>`).join("")}</ol></details></div>
+      ${institutionalBrief(r.institution)}
       ${summary(r.learning)}
       <div class="panel"><h3>Indicadores semanales</h3>
       <p>Último registro comparado con el último disponible de una semana previa.</p>
@@ -140,7 +143,7 @@ async function councilPage() {
       <button class="secondary" id="action-add">Nuevo compromiso</button>
       <button class="text" data-go="chair">Estrategia y simulador</button></div>
       <div class="council-counts">${[[r.active,"Activos"],[r.overdue.length,"Vencidos"],[r.blocked.length,"Bloqueados"],[r.upcoming.length,"Vencen en 7 días"]].map(([n,t])=>`<div class="panel"><strong>${n}</strong><small>${t}</small></div>`).join("")}</div>
-      <div class="tools">${[["agenda","Revisión"],["tasks","Compromisos"],["learn","Aprendizaje"],["log","Memoria"]].map(([id,label])=>`<button class="secondary" data-tab="${id}">${label}</button>`).join("")}</div>
+      <div class="tools">${[["agenda","Revisión"],["tasks","Compromisos"],["learn","Aprendizaje"],...(data.library?[["library",libraryLabel("Memoria institucional","Institutional memory")]]:[]),["log","Memoria"]].map(([id,label])=>`<button class="secondary" data-tab="${id}">${label}</button>`).join("")}</div>
       <section id="agenda">${reportBlock(r)}
       <h2>Para resolver</h2>${sorted.filter(a=>priority(a)<2).map(a=>actionRow(a,data.today,true)).join("")||"<p>Sin compromisos activos.</p>"}
       ${r.proposed?`<button class="text" data-tab="tasks">Revisar ${r.proposed} propuestas del plan de 90 días</button>`:""}</section>
@@ -149,8 +152,10 @@ async function councilPage() {
       <section id="learn"><p>Define cómo comprobar una recomendación antes de conocer el resultado. El consejo recuperará los antecedentes del indicador o compromiso en pruebas posteriores.</p>
       <button class="primary" id="predict">Fijar una predicción</button>${summary(r.learning)}
       ${state.trials.map(trialView).join("")}</section>
+      <section id="library"></section>
       <section id="log"><div class="tools"><input type="search" id="council-search" placeholder="Buscar en títulos y fechas" aria-label="Buscar en títulos y fechas"></div>
       <div class="list">${data.history.map(h=>`<button data-log="${h.revision}"><div><small>${dateLabel(h.day)} · ${kinds[h.kind]}</small><strong>${esc(h.title)}</strong></div></button>`).join("")||"<p>Aquí aparecerán las actas, las revisiones y los cambios de compromisos.</p>"}</div></section>`;
+    libraryPage(data.library, page.querySelector("#library"));
     $("predict").onclick=prediction;
     page.querySelectorAll("[data-eval]").forEach(b=>b.onclick=()=>outcome(data.trials.find(t=>t.id===Number(b.dataset.eval))));
     $("meeting-add").onclick=meeting;
@@ -162,7 +167,7 @@ async function councilPage() {
       try {
         const row=await api("council/detail",{revision:Number(b.dataset.log)});
         modal(`<small>${dateLabel(row.day)}</small><h2>${esc(row.title)}</h2>
-          ${row.report ? reportBlock(row.report) : ""}${assessment(row.assessment)}
+          ${row.report ? reportBlock(row.report) : ""}${assessment(row.assessment)}${institutionalBrief(row.institution)}
           ${row.notes ? `<b>Participantes</b>${para(row.participants)}<b>Objetivo</b>${para(row.objective)}
             <b>Discusión</b>${para(row.notes)}<b>Decisión</b>${para(row.decision)}
             <b>Próxima prioridad</b>${para(row.focus)}${row.dissent ? "<b>Disenso</b>"+para(row.dissent):""}
@@ -208,6 +213,7 @@ async function councilPage() {
     const r=state.review;
     modal(`<h2>Registrar reunión</h2>
       ${state.last ? "<b>Decisión anterior</b>"+para(state.last.decision)+"<b>Prioridad pendiente</b>"+para(state.last.focus):""}
+      ${institutionalBrief(r.institution)}
       ${summary(r.learning)}
       ${r.dissent ? "<b>Disenso por revisar</b>"+para(r.dissent):""}
       <p>${r.active} compromisos activos · ${r.overdue.length} vencidos · ${r.blocked.length} bloqueados</p>
@@ -247,4 +253,73 @@ async function councilPage() {
     } catch { /* The existing notebook remains optional. */ }
   }
   try { render(await api("council/state")); } catch(err) {page.innerHTML=problem(err);}
+}
+
+
+// The bilingual controls never translate internal source text or company names.
+function libraryLabel(es, en) {
+  return document.documentElement.lang === "en" ? en : es;
+}
+
+function institutionalKind(code) {
+  const names = {
+    tension:["Criterios por conciliar","Reconcile before deciding"],
+    historical:["Antecedente histórico","Historical record"],
+    proposal:["Propuesta","Proposal"],
+    open:["Pendiente de validar","Needs validation"],
+    synthetic:["Simulación · sin valor operativo","Simulation only"],
+    superseded:["Versión anterior","Earlier version"]
+  };
+  return libraryLabel(...names[code]);
+}
+
+function institutionalCards(cards, expand=false) {
+  if (!cards?.length) return "";
+  return cards.map(c=>`<details class="panel" ${expand?"open":""}>
+    <summary><small>${institutionalKind(c.kind)}</small><b>${esc(c.title)}</b></summary>
+    <p>${esc(c.summary)}</p><b>${esc(c.question)}</b>
+    ${c.citations.map(ref=>`<div class="source-note"><small>${esc(ref.name)} · ${esc(ref.locator)}</small>
+    ${ref.excerpt ? `<p>${esc(ref.excerpt)}</p>`:""}
+    <small>SHA-256 · ${esc(ref.sha256.slice(0,12))}</small></div>`).join("")}
+    </details>`).join("");
+}
+
+function institutionalBrief(cards) {
+  if (!cards?.length) return "";
+  return `<details class="panel"><summary><b>${libraryLabel("Contexto institucional","Institutional context")} · ${cards.length}</b></summary>
+    <p>${libraryLabel("Referencias para contrastar. Confirma vigencia y autoridad antes de actuar.","Check currency and approval authority before acting.")}</p>
+    ${institutionalCards(cards)}</details>`;
+}
+
+function libraryPage(library, target) {
+  if(!library || !target) return;
+  const t=libraryLabel;
+  if(library.error) {
+    target.textContent=t("Biblioteca retenida. Revisa el archivo de configuración local.","Library unavailable. Check its local configuration.");
+    return;
+  }
+  const {sources,cards,withheld}=library;
+  const kinds=[...new Set(cards.map(c=>c.kind))];
+  target.innerHTML=`<div class="panel form">
+    <h2>${t("Memoria institucional","Institutional memory")}</h2>
+    <p>${cards.length} ${t("fichas disponibles","available records")} · ${sources.length} ${t("archivos locales","local files")} · ${withheld} ${t("fichas retenidas","withheld records")}</p>
+    <small>${t("Las fuentes se comprueban al abrir el consejo. Las propuestas requieren validación. Simulaciones y versiones anteriores quedan fuera de la agenda.","Sources are checked on opening the council. Proposals need validation. Simulations and older versions are excluded from the agenda.")}</small>
+    <details><summary>${t("Estado de los originales","Original file status")}</summary>
+    ${sources.map(s=>`<p>${esc(s.name)} · ${s.status==="verified"?t("Coincide","Matched"):s.status==="changed"?t("Cambió","Changed"):t("No disponible","Missing")}</p>`).join("")}</details>
+    <div class="chair-grid"><label>${t("Buscar tema o documento","Search topics or files")}<input id="library-search" type="search" maxlength="300"></label>
+    <label>${t("Tipo de referencia","Record type")}<select id="library-kind"><option value="">${t("Todos","All")}</option>
+    ${kinds.map(k=>`<option value="${k}">${institutionalKind(k)}</option>`).join("")}</select></label></div></div>
+    <div id="library-results" aria-live="polite"></div>`;
+  const query=target.querySelector("#library-search"), kind=target.querySelector("#library-kind");
+  function search() {
+    const words=norm(query.value).trim().split(/\s+/).filter(Boolean);
+    const hits=cards.filter(c=>{
+      const content=norm([c.title,c.tags,c.summary,c.question,...c.citations.map(s=>s.name+" "+s.locator)].join(" "));
+      return (!kind.value||c.kind===kind.value)&&words.every(w=>content.includes(w));
+    });
+    target.querySelector("#library-results").innerHTML=institutionalCards(hits,hits.length===1)||
+      `<p>${t("Ninguna ficha coincide.","No matching record.")}</p>`;
+  }
+  query.oninput=kind.onchange=search;
+  search();
 }

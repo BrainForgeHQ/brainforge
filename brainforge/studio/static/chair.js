@@ -50,7 +50,7 @@ function renderChair(output, data) {
   }
   const rows = p?.actions || s.actions.map(a => [a.expert,a.due,a.owner,a.task,a.indicator]);
   const lead = positions.find(v => v.expert === s.chairman).guidance[0];
-  output.innerHTML = header +
+  output.innerHTML = header + institutionalBrief(data.institution) +
     `<div class="note"><b>Pregunta de apertura</b><p class="big">${esc(s.opening)}</p>
     <p>${esc(p?.stance || lead.application)}</p>
     <details><summary>Fuentes de la presidencia</summary>${lead.sources.map(noteLink).join("")}</details></div>` +
@@ -59,7 +59,7 @@ function renderChair(output, data) {
     `<h2>Preguntas para la mesa</h2><p>Abre cada intervención para comparar su prueba con la pregunta de presidencia.</p>
     ${s.agenda.map(a => `<details class="panel"><summary><b>${name(a.expert)}</b> · ${esc(p?.questions[a.expert] || a.check)}</summary>
     <p>${esc(a.proposal)}</p><b>Comprobación</b><p>${esc(a.check)}</p><b>Réplica de ${name(s.chairman)}</b>
-    <p>${esc(a.countercheck)}</p>${a.sources.map(noteLink).join("")}</details>`).join("")}
+    <p>${esc(a.countercheck)}</p>${institutionalCards(a.institution)}${a.sources.map(noteLink).join("")}</details>`).join("")}
     ${p ? '<h2>Cómo resolver desacuerdos</h2>' + p.conflicts.map(([k,v,r])=>`<div class="panel"><h3>${esc(k)}</h3><small>${esc(v)}</small><p>${esc(r)}</p></div>`).join("") : ""}
     <h2>Plan de 90 días</h2><p>${esc(p?.cadence || "Revisión semanal de resultados y bloqueos. La última sesión define la acción siguiente.")}</p>
     <p>${esc(s.rule)}</p>

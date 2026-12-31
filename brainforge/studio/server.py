@@ -109,8 +109,9 @@ def dispatch(route, data):
         board = chair.prepare(data)
         if board.get("scenario") and council.available():
             try:
-                lessons = council.dispatch("state", {})["review"]["learning"]["lessons"]
-                return council.learning.adapt(board, lessons)
+                state = council.dispatch("state", {})
+                lessons = state["review"]["learning"]["lessons"]
+                return council.institution.brief(council.learning.adapt(board, lessons), state)
             except sqlite3.Error:
                 raise ValueError("No se pudo verificar la memoria del consejo.") from None
         return board
