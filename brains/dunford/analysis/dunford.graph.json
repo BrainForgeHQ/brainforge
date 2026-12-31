@@ -1,0 +1,39 @@
+{
+  "models": {
+    "category": {
+      "name": "Categoría de mercado",
+      "principle": "La categoría de mercado aporta contexto para entender el producto y forma parte de su posicionamiento.",
+      "boundary": "Una categoría familiar puede generar expectativas equivocadas."
+    },
+    "fit": {
+      "name": "Segmento y diferenciación",
+      "principle": "Las capacidades diferenciales crean valor para compradores con características específicas que permiten reconocer al segmento más adecuado.",
+      "boundary": "La preferencia de un comprador aislado puede ser excepcional."
+    },
+    "alternatives": {
+      "name": "Alternativas reales",
+      "principle": "El comprador puede competir con una propuesta manteniendo su forma actual de trabajar, incluso mediante hojas de cálculo.",
+      "boundary": "Un rival conocido puede quedar fuera de la decisión real."
+    }
+  },
+  "edges": [
+    {
+      "subject": "categoría",
+      "relation": "contextualiza",
+      "object": "producto",
+      "source": "https://www.aprildunford.com/post/an-introduction-to-positioning"
+    },
+    {
+      "subject": "valor diferencial",
+      "relation": "orienta",
+      "object": "segmentación",
+      "source": "https://www.aprildunford.com/post/a-quickstart-guide-to-positioning"
+    },
+    {
+      "subject": "proceso actual",
+      "relation": "puede ser",
+      "object": "alternativa competitiva",
+      "source": "https://www.aprildunford.com/post/positioning-and-competition"
+    }
+  ]
+}

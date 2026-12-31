@@ -1,0 +1,20 @@
+[[cases]]
+id = "offer"
+terms = "oferta ofertas precio precios pricing monetización monetizar hormozi"
+action = "Compara dos versiones de la oferta al mismo precio. En una muestra el resultado comprobable y cuánto tarda en llegar."
+check = "¿Cuántos compradores alcanzan el resultado prometido en el plazo indicado?"
+sources = ["https://www.acquisition.com/training/offers4"]
+
+[[cases]]
+id = "leads"
+terms = "captación prospectos leads adquisición captar prospectar"
+action = "Entrega un diagnóstico breve y registra cuántos prospectos adecuados solicitan la solución completa."
+check = "¿Qué proporción de los contactos captados avanza a una conversación de compra?"
+sources = ["https://www.acquisition.com/training/leads3"]
+
+[[cases]]
+id = "obstacles"
+terms = "objeciones objeción conversión ventas convertir"
+action = "Clasifica los motivos de abandono y prueba una solución para el obstáculo más frecuente."
+check = "¿Disminuye el abandono en el punto donde aparecía la objeción?"
+sources = ["https://www.acquisition.com/training/offers5"]

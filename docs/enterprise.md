@@ -29,8 +29,8 @@ done
 python3 -m brainforge.enterprise watch operaciones manual --credential "$k/demo.editor"
 ```
 
-El catálogo documental compartido admite `bezos`, `jensen` y [`mcneill`](../brains/mcneill/README.md).
-La actualización de McNeill es manual. Las notas internas
+El catálogo documental compartido admite `bezos`, `jensen`, [`hormozi`](../brains/hormozi/assets/research/notes.md), [`dunford`](../brains/dunford/assets/research/notes.md), [`damodaran`](../brains/damodaran/assets/research/notes.md) y [`mcneill`](../brains/mcneill/README.md).
+La actualización de los cuatro últimos es manual. Sus notas son paráfrasis editoriales y quedan fuera del filtro de fuentes firmadas. Las notas internas
 pertenecen a una sola organización. Quien tenga acceso al experto puede leer sus notas
 aprobadas. El permiso se retira con `remove producto operaciones` o `revoke producto`
 y la credencial del responsable. Los propietarios ven todos los expertos.
@@ -160,6 +160,27 @@ absoluta de la carpeta .brainforge/keys. La credencial se transmite al servidor 
 en el equipo local para cada operación. La pantalla muestra propuestas, versión, procedencia
 y consumo mensual. Comprueba el documento antes de confirmar o descartar. Cierra la revisión
 al terminar. Las decisiones se aplican a la organización y no alteran el catálogo común.
+
+## Preguntas críticas
+
+En Studio, el ejemplo comercial reúne tres perfiles. Para probarlo por MCP o HTTP usa
+
+```json
+{"experts":["hormozi","dunford","damodaran"],"question":"¿Cómo posicionar nuestra oferta y evaluar la reinversión necesaria?"}
+```
+
+Cada par genera dos preguntas, una por dirección. En `challenges`, busca
+`author_case` y `target_case` en las respectivas perspectivas para consultar
+sus fuentes. BrainForge aplica la pregunta del primer caso del revisor a la
+propuesta principal del otro participante. Contrasta el resultado con su
+prueba original. Una pregunta abierta no implica un desacuerdo.
+
+API y MCP usan el primer caso documental disponible o, en su defecto, un patrón
+revisado. Excluyen perspectivas incompletas, notas sueltas y referencias.
+Studio muestra las preguntas sobre acciones editoriales al preparar el board.
+Al deliberar, el modelo local revisa las propuestas simuladas y la síntesis pasa
+por una auditoría. Si falla, solo se conservan las preguntas preliminares.
+La ronda no consume consultas adicionales a expertos.
 
 ## Boards y consumo
 

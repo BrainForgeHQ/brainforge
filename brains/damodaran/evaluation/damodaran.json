@@ -1,0 +1,51 @@
+{
+  "editorial": [
+    {
+      "id": "bias",
+      "question": "¿Cómo revisar la valoración?",
+      "status": "supported",
+      "cases": [
+        "bias"
+      ],
+      "sources": [
+        "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/background/valintro.htm"
+      ]
+    },
+    {
+      "id": "terminal",
+      "question": "¿Cómo estimar el valor terminal?",
+      "status": "supported",
+      "cases": [
+        "terminal"
+      ],
+      "sources": [
+        "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/valquestions/termvalapproaches.htm"
+      ]
+    },
+    {
+      "id": "reinvestment",
+      "question": "¿Cómo financiar el crecimiento?",
+      "status": "supported",
+      "cases": [
+        "reinvestment"
+      ],
+      "sources": [
+        "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/valquestions/growth.htm"
+      ]
+    },
+    {
+      "id": "signed",
+      "question": "¿Cómo revisar la valoración?",
+      "signed_only": true,
+      "status": "insufficient_evidence",
+      "withheld": [
+        "bias"
+      ]
+    },
+    {
+      "id": "unknown",
+      "question": "¿Cuánto mide Marte?",
+      "status": "no_match"
+    }
+  ]
+}

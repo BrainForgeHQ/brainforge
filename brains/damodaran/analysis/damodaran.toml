@@ -1,0 +1,20 @@
+[[cases]]
+id = "bias"
+terms = "valoración valuación valorar valuar valuation damodaran sesgos"
+action = "Anota el valor esperado antes del análisis. Pide una estimación independiente y compara los supuestos que explican la diferencia."
+check = "¿Qué supuesto cambiaría si desconociéramos el precio objetivo?"
+sources = ["https://pages.stern.nyu.edu/~adamodar/New_Home_Page/background/valintro.htm"]
+
+[[cases]]
+id = "terminal"
+terms = "terminal flujos flujo descuento dcf wacc perpetuidad"
+action = "Separa el valor del periodo explícito del residual y examina la sensibilidad a la tasa de descuento y al crecimiento estable."
+check = "¿Cuánto cambia el resultado al modificar únicamente los supuestos del valor terminal?"
+sources = ["https://pages.stern.nyu.edu/~adamodar/New_Home_Page/valquestions/termvalapproaches.htm"]
+
+[[cases]]
+id = "reinvestment"
+terms = "reinversión reinvertir rentabilidad retorno rendimiento roic crecimiento capital"
+action = "Estima el capital adicional necesario para crecer y contrasta dos escenarios de rendimiento de la nueva inversión."
+check = "¿Qué rendimiento sobre el capital adicional exige el crecimiento previsto?"
+sources = ["https://pages.stern.nyu.edu/~adamodar/New_Home_Page/valquestions/growth.htm"]

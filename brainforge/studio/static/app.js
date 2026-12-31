@@ -116,7 +116,8 @@ const portrait = (id) =>
     ? `<img class="avatar" alt="" src="/${id}.jpg">`
     : `<span class="circle">${icon("people")}</span>`;
 const description = (e) =>
-  ({ jensen: "Tecnología e IA", bezos: "Estrategia empresarial", mcneill: "Operaciones · The Algorithm" })[e.id] ||
+  ({ jensen: "Tecnología e IA", bezos: "Estrategia empresarial", mcneill: "Operaciones · The Algorithm",
+     hormozi: "Ofertas y adquisición", dunford: "Posicionamiento", damodaran: "Valoración y capital" })[e.id] ||
   "Perfil documental";
 const head = (title, sub) =>
   `<h1>${esc(title)}</h1><p class="intro">${esc(sub)}</p>`;
@@ -152,7 +153,7 @@ function historyList(items) {
 function home() {
   view.innerHTML = `<div class="hero">${wave()}<h1>¿Qué quieres decidir hoy?</h1><p>Plantea tu objetivo y BrainForge reunirá a los expertos adecuados.</p>
  <form class="prompt" id="start">${icon("spark", 22)}<input aria-label="Objetivo del board" required maxlength="1200" placeholder="Escribe tu pregunta o decisión…" id="goal"><button class="primary">Preparar board ${icon("arrow", 18)}</button></form></div>
- ${section("Mis expertos", "experts", "Ver todos")}${cards(db.experts.slice(0, 3))}
+ ${section("Mis expertos", "experts", "Ver todos")}${cards(db.experts.slice(0, 6))}
  ${section("Decisiones recientes", "history", "Ver historial")}${historyList(db.decisions.slice(0, 3))}`;
   $("start").onsubmit = (e) => {
     e.preventDefault();
@@ -201,14 +202,21 @@ function profile(e) {
     `${person(e)}<div class="note">${esc(e.question)}</div><h3>Modelos mentales · ${Object.keys(e.models).length}</h3>${models(e)}<p>Perfil documental. Las propuestas de BrainForge son simulaciones.</p>`,
   );
 }
+function challengeList(items) {
+  return items?.length ? section("Preguntas críticas") +
+   "<p>BrainForge contrasta cada propuesta con el criterio de otro participante. Son preguntas de prueba, no opiniones atribuidas.</p>" +
+   items.map(c => `<details class="panel"><summary>${esc(getExpert(c.author)?.name || c.author)} → ${esc(getExpert(c.target)?.name || c.target)} · ${esc(c.question)}</summary>
+   <b>Propuesta bajo revisión</b><p>${esc(c.proposal)}</p><b>Prueba original</b><p>${esc(c.target_check)}</p><p>${esc(c.follow_up)}</p></details>`).join("") : "";
+}
 function report(b) {
-  return `<h2>${esc(b.objective)}</h2><div class="note"><b>Recomendación del board</b><p class="big">${esc(b.synthesis.recommendation)}</p><b>Prueba propuesta</b><p>${esc(b.synthesis.experiment)}</p></div>
+  return `<h2>${esc(b.objective)}</h2><div class="note"><b>Recomendación del board</b><p class="big">${esc(b.synthesis.recommendation)}</p><b>Prueba propuesta</b>${b.synthesis.experiment.split("\n").map(line => `<p>${esc(line)}</p>`).join("")}</div>
  ${section("Perspectivas")}${Object.entries(b.positions)
    .map(
      ([key, v]) =>
        `<div class="panel"><div class="row">${portrait(key)}<b>${esc(getExpert(key)?.name || v.name || key)}</b></div><p>${esc(v.proposal)}</p><b>Supuesto por comprobar</b><p>${esc(v.assumption)}</p><details><summary>Ver evidencia · ${v.evidence.length}</summary>${v.evidence.map(noteLink).join("")}</details></div>`,
    )
    .join("")}
+ ${challengeList(b.challenges)}
  ${section("Revisiones cruzadas")}${b.reviews.map((r) => `<p><b>${esc(getExpert(r.author)?.name || r.author)} → ${esc(getExpert(r.target)?.name || r.target)} · ${esc({ agree: "Acuerdo", condition: "Condición", disagree: "Desacuerdo", uncertain: "Incertidumbre" }[r.stance])}</b><br>${esc(r.reason)}</p>`).join("")}<small>Simulación documental · ${esc(b.model)} · Requiere criterio humano.</small>`;
 }
 async function decision(id) {
@@ -289,6 +297,7 @@ function board(goal) {
     `<form id="setup" class="panel form">
  <label>Objetivo<textarea id="objective" rows="3" maxlength="1200" required placeholder="¿Qué necesitas decidir?">${esc(goal)}</textarea></label>
  <button class="text" id="example" type="button">Usar ejemplo de infraestructura ${icon("arrow", 15)}</button>
+ <button class="text" id="commercial" type="button">Probar el board comercial y financiero</button>
  <label>Categoría para consultar antecedentes<input id="category" maxlength="80" placeholder="Opcional, por ejemplo infraestructura"></label>
  <label class="tick"><input type="checkbox" id="signed">Solo fuentes firmadas</label>
  <label class="tick"><input type="checkbox" id="semantic">Interpretar sinónimos con Ollama si faltan expertos</label>
@@ -297,6 +306,12 @@ function board(goal) {
   const form = $("setup"),
     out = $("output");
   form.oninput = () => out.replaceChildren();
+  $("commercial").onclick = () => {
+    $("objective").value = "¿Cómo posicionar nuestra oferta y evaluar la reinversión necesaria?";
+    $("category").value = "crecimiento";
+    $("signed").checked = false;
+    form.oninput();
+  };
   $("example").onclick = () => {
     $("objective").value =
       "¿Qué comprobar antes de ampliar la infraestructura de IA para mejorar la experiencia del cliente?";
@@ -324,7 +339,7 @@ function board(goal) {
           )
           .join(
             "",
-          )}<p>${r.history.length} antecedentes compatibles. Ollama ejecutará la simulación en este equipo.</p><button id="run" class="primary">Iniciar deliberación ${icon("arrow", 17)}</button></div>`;
+          )}${challengeList(r.preview_challenges)}<p>${r.history.length} antecedentes compatibles. Ollama ejecutará la simulación en este equipo.</p><button id="run" class="primary">Iniciar deliberación ${icon("arrow", 17)}</button></div>`;
         out.querySelector("#run").onclick = () => run("run", data);
       } else if (r.status === "review_failed") {
         out.innerHTML = problem(
@@ -332,6 +347,7 @@ function board(goal) {
             "El board retuvo la recomendación porque no superó la revisión. Precisa el objetivo y separa las hipótesis de los hechos.",
           ),
         );
+        out.innerHTML += challengeList(r.preview_challenges);
       } else {
         out.innerHTML = problem(
           Error(

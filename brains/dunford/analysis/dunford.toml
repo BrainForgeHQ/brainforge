@@ -1,0 +1,20 @@
+[[cases]]
+id = "category"
+terms = "posicionamiento posicionar posicionamos categoría categorías dunford"
+action = "Presenta el mismo producto bajo dos categorías y pide a cada comprador que explique qué espera recibir."
+check = "¿Qué expectativas crea la categoría que el producto no puede satisfacer?"
+sources = ["https://www.aprildunford.com/post/an-introduction-to-positioning"]
+
+[[cases]]
+id = "fit"
+terms = "segmento segmentos segmentación nicho diferenciación diferenciar diferenciarnos diferencial icp"
+action = "Contrasta cuentas ganadas y perdidas para identificar quién necesita una capacidad diferencial y por qué."
+check = "¿Qué segmento elige la solución por una ventaja que las alternativas no ofrecen?"
+sources = ["https://www.aprildunford.com/post/a-quickstart-guide-to-positioning"]
+
+[[cases]]
+id = "alternatives"
+terms = "competencia competidores competidor alternativas alternativa sustituir"
+action = "Pregunta a compradores recientes cómo resolverían el problema si el producto desapareciera. Incluye seguir igual."
+check = "¿Qué ventaja justifica abandonar la solución actual?"
+sources = ["https://www.aprildunford.com/post/positioning-and-competition"]

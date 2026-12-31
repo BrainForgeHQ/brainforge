@@ -1,0 +1,39 @@
+{
+  "models": {
+    "offer": {
+      "name": "Valor percibido",
+      "principle": "El valor percibido de una oferta depende del resultado deseado, la confianza en conseguirlo, la demora y el esfuerzo del comprador.",
+      "boundary": "Una promesa atractiva requiere evidencia de entrega."
+    },
+    "leads": {
+      "name": "Captación cualificada",
+      "principle": "Un recurso de captación resuelve un problema acotado del público adecuado y facilita el paso a la oferta principal.",
+      "boundary": "Una descarga no equivale a intención de compra."
+    },
+    "obstacles": {
+      "name": "Obstáculos del comprador",
+      "principle": "El diseño de la oferta parte de identificar los obstáculos del comprador y convertirlos en soluciones.",
+      "boundary": "Añadir prestaciones puede complicar la entrega."
+    }
+  },
+  "edges": [
+    {
+      "subject": "confianza en el resultado",
+      "relation": "aumenta",
+      "object": "valor percibido",
+      "source": "https://www.acquisition.com/training/offers4"
+    },
+    {
+      "subject": "recurso de captación",
+      "relation": "resuelve",
+      "object": "problema acotado",
+      "source": "https://www.acquisition.com/training/leads3"
+    },
+    {
+      "subject": "obstáculos del comprador",
+      "relation": "orientan",
+      "object": "diseño de soluciones",
+      "source": "https://www.acquisition.com/training/offers5"
+    }
+  ]
+}

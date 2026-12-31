@@ -10,6 +10,7 @@ import sqlite3
 
 from brainforge.advice import ask
 from brainforge.boards import Catalog
+from brainforge.challenges import enterprise_challenges
 from brainforge.consolidation import current
 from brainforge.discovery import digest
 from brainforge.text import _tokens
@@ -152,7 +153,7 @@ class Workspace:
         slug(expert)
         if not title.strip() or len(title) > 150:
             raise ValueError("Missing or oversized expert title")
-        if documentary and expert not in {"bezos", "jensen", "mcneill"}:
+        if documentary and expert not in {"bezos", "jensen", "mcneill", "dunford", "hormozi", "damodaran"}:
             raise ValueError("Only reviewed documentary catalogs can be linked")
         self.db.execute("INSERT INTO experts VALUES (?,?,?)",
                         (expert, title, expert if documentary else None))
@@ -368,7 +369,8 @@ class Workspace:
             if plan["action"] == "collect_evidence" else
             "Define un criterio de éxito por comprobación. Compara el mismo caso antes y después "
             "del piloto. Si los resultados divergen, investiga la diferencia antes de ampliar.")
-        return {"positions": positions, "checks": tests, "plan": plan,
+        return {"challenges": enterprise_challenges(positions),
+                "positions": positions, "checks": tests, "plan": plan,
                 "status": next(iter(statuses)) if len(statuses) == 1 else "partial"}
 
     def _meter(self):

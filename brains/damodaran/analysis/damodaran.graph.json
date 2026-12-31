@@ -1,0 +1,39 @@
+{
+  "models": {
+    "bias": {
+      "name": "Sesgos de valoración",
+      "principle": "Las expectativas previas del analista pueden sesgar una valoración. Hacerlas explícitas facilita examinar su influencia.",
+      "boundary": "Divulgar una expectativa no corrige por sí solo el sesgo."
+    },
+    "terminal": {
+      "name": "Valor terminal",
+      "principle": "En una valoración por flujos descontados, el valor terminal depende del método de cierre y de la coherencia entre flujos y tasas.",
+      "boundary": "Una proyección estable exige flujos y tasas compatibles."
+    },
+    "reinvestment": {
+      "name": "Reinversión y rendimiento",
+      "principle": "El crecimiento operativo derivado de nuevas inversiones depende de cuánto capital se reinvierte y del rendimiento que genera.",
+      "boundary": "El rendimiento histórico puede diferir del marginal."
+    }
+  },
+  "edges": [
+    {
+      "subject": "expectativas previas",
+      "relation": "pueden sesgar",
+      "object": "valoración",
+      "source": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/background/valintro.htm"
+    },
+    {
+      "subject": "valor terminal",
+      "relation": "depende de",
+      "object": "método de cierre",
+      "source": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/valquestions/termvalapproaches.htm"
+    },
+    {
+      "subject": "rendimiento del capital reinvertido",
+      "relation": "condiciona",
+      "object": "crecimiento operativo",
+      "source": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/valquestions/growth.htm"
+    }
+  ]
+}

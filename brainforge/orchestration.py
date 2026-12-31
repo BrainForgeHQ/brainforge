@@ -6,6 +6,7 @@ from pathlib import Path
 
 from brainforge import decisions
 from brainforge.boards import Catalog
+from brainforge.challenges import challenges
 from brainforge.deliberation import _collect, deliberate
 from brainforge.discovery import DEFAULT_MODEL, STRING, array
 from brainforge.semantic import local_chat
@@ -168,6 +169,11 @@ def orchestrate(root, objective, *, size=3, signed_only=False, category=None,
     result = {"objective": objective, "status": status, "selected": selected,
               "excluded": excluded, "expansions": expansions, "category": category,
               "history": prior, "signed_only": signed_only}
+    if status == "planned":
+        result["preview_challenges"] = challenges({
+            key: dict(case=row["cases"][0], proposal=row["tests"][0], check=row["checks"][0])
+            for key, (_, row) in inputs.items()
+        })
     if plan or status != "planned":
         return result
     catalogs = list(dict.fromkeys(c for c, _ in inputs.values()))

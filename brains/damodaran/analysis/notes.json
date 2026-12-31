@@ -1,0 +1,17 @@
+{
+  "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/background/valintro.htm": {
+    "summary": "Las expectativas previas del analista pueden sesgar una valoración. Hacerlas explícitas facilita examinar su influencia.",
+    "kind": "commentary",
+    "sha256": "dc203890d893d8a78f587018194ed41113bfd16efcbf429c95f9e60092301275"
+  },
+  "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/valquestions/termvalapproaches.htm": {
+    "summary": "En una valoración por flujos descontados, el valor terminal depende del método de cierre y de la coherencia entre flujos y tasas.",
+    "kind": "commentary",
+    "sha256": "0d3a85fe8a285eff13b3a17755d907525a9b4235eb0ecc2bb199a6ff8efb60a5"
+  },
+  "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/valquestions/growth.htm": {
+    "summary": "El crecimiento operativo derivado de nuevas inversiones depende de cuánto capital se reinvierte y del rendimiento que genera.",
+    "kind": "commentary",
+    "sha256": "73984ddc8cde43e2ec94a56f39989230f97b50bc70d730f75c8c47876df6960c"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "editorial": [
+    {
+      "id": "offer",
+      "question": "¿Cómo mejorar la oferta?",
+      "status": "supported",
+      "cases": [
+        "offer"
+      ],
+      "sources": [
+        "https://www.acquisition.com/training/offers4"
+      ]
+    },
+    {
+      "id": "leads",
+      "question": "¿Cómo captar prospectos?",
+      "status": "supported",
+      "cases": [
+        "leads"
+      ],
+      "sources": [
+        "https://www.acquisition.com/training/leads3"
+      ]
+    },
+    {
+      "id": "obstacles",
+      "question": "¿Cómo abordar objeciones?",
+      "status": "supported",
+      "cases": [
+        "obstacles"
+      ],
+      "sources": [
+        "https://www.acquisition.com/training/offers5"
+      ]
+    },
+    {
+      "id": "signed",
+      "question": "¿Cómo mejorar la oferta?",
+      "signed_only": true,
+      "status": "insufficient_evidence",
+      "withheld": [
+        "offer"
+      ]
+    },
+    {
+      "id": "unknown",
+      "question": "¿Cuánto mide Marte?",
+      "status": "no_match"
+    }
+  ]
+}

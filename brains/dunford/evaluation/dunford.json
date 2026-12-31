@@ -1,0 +1,51 @@
+{
+  "editorial": [
+    {
+      "id": "category",
+      "question": "¿Cómo posicionar el producto?",
+      "status": "supported",
+      "cases": [
+        "category"
+      ],
+      "sources": [
+        "https://www.aprildunford.com/post/an-introduction-to-positioning"
+      ]
+    },
+    {
+      "id": "fit",
+      "question": "¿Cómo definir el segmento?",
+      "status": "supported",
+      "cases": [
+        "fit"
+      ],
+      "sources": [
+        "https://www.aprildunford.com/post/a-quickstart-guide-to-positioning"
+      ]
+    },
+    {
+      "id": "alternatives",
+      "question": "¿Cómo identificar competidores?",
+      "status": "supported",
+      "cases": [
+        "alternatives"
+      ],
+      "sources": [
+        "https://www.aprildunford.com/post/positioning-and-competition"
+      ]
+    },
+    {
+      "id": "signed",
+      "question": "¿Cómo posicionar el producto?",
+      "signed_only": true,
+      "status": "insufficient_evidence",
+      "withheld": [
+        "category"
+      ]
+    },
+    {
+      "id": "unknown",
+      "question": "¿Cuánto mide Marte?",
+      "status": "no_match"
+    }
+  ]
+}

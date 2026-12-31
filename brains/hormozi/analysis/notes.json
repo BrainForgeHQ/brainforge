@@ -1,0 +1,17 @@
+{
+  "https://www.acquisition.com/training/offers4": {
+    "summary": "El valor percibido de una oferta depende del resultado deseado, la confianza en conseguirlo, la demora y el esfuerzo del comprador.",
+    "kind": "commentary",
+    "sha256": "481f33cd6c7a2e127124d087a49d8e18f5babb347da1193962219a12bea59494"
+  },
+  "https://www.acquisition.com/training/leads3": {
+    "summary": "Un recurso de captación resuelve un problema acotado del público adecuado y facilita el paso a la oferta principal.",
+    "kind": "commentary",
+    "sha256": "c5937f5e767fb49d929afdae8bebb23f33bbef3bd1a86df607d17b7eb29d4cd9"
+  },
+  "https://www.acquisition.com/training/offers5": {
+    "summary": "El diseño de la oferta parte de identificar los obstáculos del comprador y convertirlos en soluciones.",
+    "kind": "commentary",
+    "sha256": "803eb870cfb01dd02f93d87105a2aa3a10c626b3555426050301254e696d46aa"
+  }
+}

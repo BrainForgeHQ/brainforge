@@ -4,6 +4,7 @@ import re
 
 from brainforge.boards import select_members
 from brainforge.consolidation import current
+from brainforge.challenges import challenges
 from brainforge.discovery import DEFAULT_MODEL, STRING
 from brainforge.semantic import local_chat
 from brainforge.text import _tokens
@@ -17,7 +18,9 @@ Conserva el significado exacto de la observación. No calcules porcentajes,
 extrapoles tasas o confundas solicitudes con conversiones. Si falta una
 medición, propone obtenerla antes de decidir. Respeta los límites conocidos.
 Escribe el supuesto como pregunta abierta sobre un dato desconocido.
-No presupongas que exista una tasa de conversión."""
+No presupongas que exista una tasa de conversión. Si hay una prueba
+sugerida usa la primera, sin modificar sus variables. No presupongas
+una relación causal entre las variables ni un umbral de éxito."""
 
 CRITIQUE = """Desde tu perspectiva evalúa la propuesta del otro miembro según
 ambas evidencias. Marca agree si es compatible, condition si requiere una
@@ -40,16 +43,15 @@ Si hay incompatibilidad usa disagree. Usa agree solo con apoyo explícito o
 uncertain si faltan datos. En reason escribe una sola pregunta en español,
 sin afirmar efectos, límites, equivalencias ni hechos nuevos."""
 
-DOCUMENTARY_SYNTHESIS = """Diseña una prueba conjunta en español para contestar las
-preguntas de revisión. En recommendation da un criterio condicional para
-avanzar que exija mejora observable para el cliente y viabilidad técnica.
-En experiment compara la misma tarea con y sin el cambio y observa
-por separado las medidas propuestas por cada participante. Nunca supongas
-que una determina la otra. Mide los criterios necesarios para poder decidir.
-Usa solo las variables observables de las pruebas sugeridas. Nunca sustituyas
-el resultado de una tarea por satisfacción declarada. No incluyas nombres
-de personas. Evita afirmaciones de hecho, cifras o atribuciones.
-Máximo cuarenta palabras por campo."""
+DOCUMENTARY_SYNTHESIS = """En español redacta una recomendación condicional
+breve para un piloto. Si los resultados divergen indica qué investigar
+antes de ampliar. No fijes umbrales, relaciones causales ni prioridades.
+El sistema incluirá automáticamente las pruebas propuestas por separado.
+En experiment escribe solo una pregunta que ayude a resolver la objeción
+principal si los resultados divergen, sin afirmar que un resultado explica
+otro. No compares magnitudes de distinta naturaleza. Sin nombres personales,
+cifras inventadas ni atribuciones. Máximo treinta palabras por campo."""
+
 
 VERIFY = """Verify every proposal against its own evidence, peer reviews against
 both positions, and the synthesis against the full record. Allow hypotheses,
@@ -89,6 +91,7 @@ def _collect(catalogs, objective, size, members, signed_only):
         row, = catalog.board(objective, members=(key,), with_advice=True)["members"]
         advice = row["advice"]
         tests = []
+        checks = []
         cases = []
         if advice["status"] == "not_configured":
             if not row["evidence"]:
@@ -106,12 +109,13 @@ def _collect(catalogs, objective, size, members, signed_only):
                 withheld[key] = "conflict_review"
                 continue
             cases = [a["case"] for a in advice["analyses"]]
+            checks = [a["evaluation"] for a in advice["analyses"]]
             tests = [a["application"] for a in advice["analyses"]]
             evidence = list({e["url"]: e for a in advice["analyses"] for e in a["evidence"]}.values())
         if signed_only and any(e.get("kind") != "signed_article" for e in evidence):
             withheld[key] = "requires_signed_sources"
             continue
-        inputs[key] = {"question": expert.question, "cases": cases, "evidence": evidence, "tests": tests,
+        inputs[key] = {"checks": checks, "question": expert.question, "cases": cases, "evidence": evidence, "tests": tests,
                        "name": expert.name, "catalog": str(catalog.root)}
     return inputs, withheld
 
@@ -170,6 +174,16 @@ def deliberate(catalog, objective, *, size=3, members=(), additional=(),
     if len(positions) < 2:
         return result
 
+    rounds = challenges({
+        key: dict(case=inputs[key]["cases"][0] if inputs[key]["cases"] else None,
+                  proposal=position["proposal"],
+                  check=(inputs[key]["checks"] or [inputs[key]["question"]])[0])
+        for key, position in positions.items()
+    })
+    questions = {(r["author"], r["target"]): r for r in rounds}
+    critique += (" Aplica la pregunta crítica de tu perspectiva a la propuesta ajena. "
+                 "Pregunta qué resultado observable obligaría a revisarla. No fuerces un desacuerdo.")
+    synthesize += " Las preguntas críticas son hipótesis y no constituyen evidencia."
     rejected = {**result, "status": "review_failed"}
     reviews = []
     stances = ["agree", "condition", "disagree", "uncertain"]
@@ -178,12 +192,14 @@ def deliberate(catalog, objective, *, size=3, members=(), additional=(),
         for target, other in positions.items():
             if author == target:
                 continue
-            response = chat(model, critique, {"objective": objective, "own": own, "other": other}, fields)
+            challenge = questions[author, target]
+            reviewer = {**own, "critical_question": challenge["question"]}
+            response = chat(model, critique, {"objective": objective, "own": reviewer, "other": other}, fields)
             if not _valid(response, fields) or response["stance"] not in stances:
                 return rejected
             reviews.append({"author": author, "target": target, **response})
 
-    record = {"objective": objective, "positions": positions, "reviews": reviews}
+    record = {"challenges": rounds, "objective": objective, "positions": positions, "reviews": reviews}
     flagged = sorted(set(retest).intersection(positions))
     if flagged:
         record["retest"] = flagged
@@ -195,6 +211,10 @@ def deliberate(catalog, objective, *, size=3, members=(), additional=(),
     synthesis = chat(model, synthesize, record, fields)
     if not _valid(synthesis, fields):
         return rejected
+    if documentary:
+        # Keep each proposed measurement intact through synthesis and both audits.
+        trials = [item["suggested_tests"][0] for item in positions.values()]
+        synthesis = {**synthesis, "experiment": "\n".join([*trials, synthesis["experiment"]])}
     categories = ["none", "unsupported", "attribution", "objection", "other"]
     approval = chat(model, VERIFY, {**record, "synthesis": synthesis},
                     {"failure": {"type": "string", "enum": categories}, "approved": {"type": "boolean"}})
@@ -215,5 +235,5 @@ def deliberate(catalog, objective, *, size=3, members=(), additional=(),
     return {**result, "status": "partial" if result["withheld"] else "reviewed",
             "positions": {k: {**inputs[k], "proposal": v["proposal"], "assumption": v["assumption"]}
                           for k, v in positions.items()},
-            "reviews": reviews, "open_issues": [r for r in reviews if r["stance"] != "agree"],
+            "challenges": rounds, "reviews": reviews, "open_issues": [r for r in reviews if r["stance"] != "agree"],
             "synthesis": synthesis}
