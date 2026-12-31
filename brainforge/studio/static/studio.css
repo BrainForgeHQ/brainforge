@@ -927,3 +927,17 @@ dialog,
   #chair-brief-print h2 { font-size:13pt; margin:10pt 0 5pt; }
   #chair-brief-print p { margin:5pt 0; }
 }
+
+#council-nav[hidden], #council-page [hidden] {display:none}
+.council-counts {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.council-counts strong {font-size:28px;letter-spacing:-1px}
+#council-page h2 {margin:24px 0 12px}
+#council-page section {margin-top:20px}
+.council-scroll {overflow:auto}
+.council-scroll table {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.council-scroll td,.council-scroll th {padding:12px 6px;text-align:right;border-bottom:1px solid var(--rule)}
+.council-scroll :is(td,th):first-child {text-align:left;min-width:160px}
+.minutes {white-space:pre-wrap;overflow-wrap:anywhere}
+#record-form select,#council-search {padding:12px;border:1px solid var(--rule);background:white;border-radius:9px;color:var(--ink)}
+#record-form [role=alert] {color:#992908}
+#record-form summary,#council-page summary {cursor:pointer}

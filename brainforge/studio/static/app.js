@@ -102,6 +102,7 @@ let db,
   pending = false;
 const titles = {
   home: "Inicio",
+  council: "Consejo permanente",
   chair: "Board Chairman",
   practice: "Caso práctico",
   experts: "Expertos",
@@ -139,6 +140,7 @@ async function api(path, data = {}) {
 }
 async function refresh() {
   db = await api("workspace");
+  $("council-nav").hidden = !db.council;
   $("username").textContent = db.user;
   $("initial").textContent = db.user.slice(0, 1);
   db.experts.sort((a, b) => b.id.localeCompare(a.id));
@@ -155,6 +157,7 @@ function historyList(items) {
 function home() {
   view.innerHTML = `<div class="hero">${wave()}<h1>¿Qué quieres decidir hoy?</h1><p>Plantea tu objetivo y BrainForge reunirá a los expertos adecuados.</p>
  <form class="prompt" id="start">${icon("spark", 22)}<input aria-label="Objetivo del board" required maxlength="1200" placeholder="Escribe tu pregunta o decisión…" id="goal"><button class="primary">Preparar board ${icon("arrow", 18)}</button></form></div>
+ ${db.council ? `<div class="panel"><b>${esc(db.council)}</b><div class="tools"><button data-go="council" class="primary">Abrir consejo y seguimiento</button></div></div>` : ""}
  ${db.strategy ? '<div class="panel"><b>Board Chairman · Plan de 90 días</b><div class="tools"><button data-go="chair" class="primary">Abrir ejercicio estratégico</button></div></div>' : ""}
  ${db.practice ? '<div class="tools"><button data-go="practice" class="primary">Abrir caso práctico local</button></div>' : ""}
  ${section("Mis expertos", "experts", "Ver todos")}${cards(db.experts.slice(0, 6))}
@@ -462,6 +465,7 @@ function go(key, goal = "") {
   document
     .querySelectorAll("nav button")
     .forEach((el) => el.classList.toggle("active", el.dataset.go === key));
+  if (key === "council") councilPage();
   if (key === "chair") chairPage();
   if (key === "practice") exercise();
   if (key === "home") home();
@@ -523,8 +527,13 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") $("side").classList.remove("visible");
 });
 refresh()
-  .then(() => go(location.hash === "#chair" ? "chair" : location.hash === "#practice" && db.practice ? "practice" : "home"))
+  .then(() => go(location.hash === "#council" && db.council ? "council" : location.hash === "#chair" ? "chair" : location.hash === "#practice" && db.practice ? "practice" : "home"))
   .catch((err) => (view.innerHTML = problem(err)));
+
+window.addEventListener("hashchange", () => {
+  if (db && ["#chair", "#practice", "#council"].includes(location.hash))
+    go(location.hash.slice(1));
+});
 
 function reviews() {
   const heading = head("Revisión de fuentes", "Comprueba la autoría y el contenido antes de incorporarlos a tu organización.");

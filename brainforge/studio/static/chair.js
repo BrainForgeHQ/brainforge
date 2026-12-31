@@ -14,6 +14,7 @@ function chairPage() {
     ${db.strategy ? '<button id="strategy" type="button" class="secondary">Volver al ejercicio local</button>' : ""}</div></form></details>
     <div id="chair-output" aria-live="polite"></div>`;
   const output = $("chair-output");
+  if (db.council) output.insertAdjacentHTML("beforebegin", '<div class="tools"><button class="primary" data-go="council">Abrir consejo permanente</button></div>');
   let request = 0;
   async function prepare(data) {
     const id = ++request;
