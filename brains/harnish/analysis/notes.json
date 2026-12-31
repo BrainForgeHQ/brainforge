@@ -1,0 +1,17 @@
+{
+  "https://scalingup.com/books/scaling-up": {
+    "summary": "Scaling Up agrupa las decisiones para crecer en personas, estrategia, ejecución y efectivo.",
+    "kind": "commentary",
+    "sha256": "36a744ccd1ddecbaff3575f482f95509ec5e4af878756b24400b79c293455adc"
+  },
+  "https://scalingup.com/growth-tools": {
+    "summary": "Las herramientas de Scaling Up incluyen un mapa de responsabilidades por función, un plan estratégico de una página con prioridades trimestrales y reuniones periódicas para seguir la ejecución.",
+    "kind": "commentary",
+    "sha256": "a4e57e83795de29383d9320bc54a8a15e3c6802c1ae1f073e52ab32f0503d0da"
+  },
+  "https://scalingup.com/blog/4-decisions-that-will-help-your-company-grow": {
+    "summary": "Harnish propone identificar el área que más limita el crecimiento. Señala la dependencia de esfuerzos extraordinarios como síntoma de ejecución deficiente y recomienda calcular el ciclo de conversión de efectivo.",
+    "kind": "commentary",
+    "sha256": "d2f683e2e55e6e1a5e30d6269808116453b7e780ea2bc74aee20fe14de9db375"
+  }
+}

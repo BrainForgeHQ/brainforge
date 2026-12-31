@@ -1,6 +1,7 @@
 """Optional local board synthesis. Keep inference outside the SQLite writer lock."""
 from http.client import HTTPException
 
+from brainforge.chairman import facilitate, select
 from brainforge.deliberation import CROSS_CHECK
 from brainforge.discovery import DEFAULT_MODEL, STRING
 from brainforge.semantic import local_chat
@@ -40,11 +41,24 @@ def synthesize(question, board, chat):
     return {"status": "reviewed", "origin": "BrainForge simulation", "checks": checks, **draft}
 
 
-def consult(token, experts, question, signed_only=False, synthesize_board=False, *, chat=local_chat):
+def consult(token, experts, question, signed_only=False, synthesize_board=False, *, chairman=None, chat=local_chat):
     if type(synthesize_board) is not bool:
         raise ValueError("Invalid synthesis flag")
     with session(token) as org:
+        if chairman is not None:
+            if not isinstance(chairman, str) or not isinstance(experts, list):
+                raise ValueError("Invalid chair or participants")
+            org.require(chairman)
+            if not experts:
+                allowed = {r["id"] for r in org.experts() if r["catalog"]}
+                experts = select(chairman, question, allowed, signed_only)
+            if chairman not in experts:
+                raise ValueError("Include the chair in the board")
         board = org.board(experts, question, signed_only)
+        if chairman is not None:
+            board["session"] = facilitate(board["positions"], chairman)
+            if board["session"]["missing"]:
+                return board
     if synthesize_board:
         try:
             board["synthesis"] = synthesize(question, board, chat)

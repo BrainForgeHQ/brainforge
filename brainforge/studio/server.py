@@ -14,7 +14,7 @@ from pathlib import Path
 
 from brainforge.enterprise.store import session
 from brainforge import decisions
-from brainforge.studio import practice
+from brainforge.studio import chair, practice
 from brainforge.concepts import inspect_graph
 from brainforge.discovery import save
 from brainforge.orchestration import _catalogs, orchestrate
@@ -22,7 +22,7 @@ from brainforge.orchestration import _catalogs, orchestrate
 STATIC = Path(__file__).parent / "static"
 DRAFTS = Path(".brainforge/drafts")
 LOCK = threading.Lock()
-ASSETS = {"index.html", "favicon.svg", "app.js", "studio.css", "manrope.woff2", "jensen.jpg", "bezos.jpg"}
+ASSETS = {"chair.js", "index.html", "favicon.svg", "app.js", "studio.css", "manrope.woff2", "jensen.jpg", "bezos.jpg"}
 FIELDS = ("name", "team", "scope", "audience", "owner", "source", "example")
 
 
@@ -49,7 +49,7 @@ def workspace():
                     skipped += 1
                     continue
                 drafts.append({k: record[k] for k in ("id", "name", "team")})
-    return {"practice": practice.available(), "experts": profiles, "decisions": sorted(records, key=lambda r: r["recorded"], reverse=True),
+    return {"strategy": chair.available(), "practice": practice.available(), "experts": profiles, "decisions": sorted(records, key=lambda r: r["recorded"], reverse=True),
             "drafts": drafts, "skipped": skipped, "user": Path.home().name.capitalize()}
 
 
@@ -99,6 +99,8 @@ def dispatch(route, data):
             raise ValueError("Revisa la credencial y los permisos de autor y revisor.") from None
         except sqlite3.Error:
             raise ValueError("No se pudo abrir la organización.") from None
+    if route == "/api/chair":
+        return chair.prepare(data)
     if route == "/api/practice":
         return practice.practice()
     if route == "/api/practice-run":

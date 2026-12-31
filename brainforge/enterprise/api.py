@@ -37,7 +37,7 @@ class Handler(BaseHTTPRequestHandler):
                 key = "experts" if self.path == "/v1/board" else "expert"
                 allowed = {key, "question", "signed_only"}
                 if key == "experts":
-                    allowed.add("synthesize_board")
+                    allowed.update(("synthesize_board", "chairman"))
                 if not isinstance(data, dict) or set(data) - allowed:
                     raise ValueError("Invalid request")
             elif self.command != "GET" or self.path != "/v1/experts":

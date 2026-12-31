@@ -102,6 +102,7 @@ let db,
   pending = false;
 const titles = {
   home: "Inicio",
+  chair: "Board Chairman",
   practice: "Caso práctico",
   experts: "Expertos",
   library: "Conocimiento",
@@ -154,6 +155,7 @@ function historyList(items) {
 function home() {
   view.innerHTML = `<div class="hero">${wave()}<h1>¿Qué quieres decidir hoy?</h1><p>Plantea tu objetivo y BrainForge reunirá a los expertos adecuados.</p>
  <form class="prompt" id="start">${icon("spark", 22)}<input aria-label="Objetivo del board" required maxlength="1200" placeholder="Escribe tu pregunta o decisión…" id="goal"><button class="primary">Preparar board ${icon("arrow", 18)}</button></form></div>
+ ${db.strategy ? '<div class="panel"><b>Board Chairman · Plan de 90 días</b><div class="tools"><button data-go="chair" class="primary">Abrir ejercicio estratégico</button></div></div>' : ""}
  ${db.practice ? '<div class="tools"><button data-go="practice" class="primary">Abrir caso práctico local</button></div>' : ""}
  ${section("Mis expertos", "experts", "Ver todos")}${cards(db.experts.slice(0, 6))}
  ${section("Decisiones recientes", "history", "Ver historial")}${historyList(db.decisions.slice(0, 3))}`;
@@ -460,6 +462,7 @@ function go(key, goal = "") {
   document
     .querySelectorAll("nav button")
     .forEach((el) => el.classList.toggle("active", el.dataset.go === key));
+  if (key === "chair") chairPage();
   if (key === "practice") exercise();
   if (key === "home") home();
   if (key === "experts")
@@ -520,7 +523,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") $("side").classList.remove("visible");
 });
 refresh()
-  .then(() => go(location.hash === "#practice" && db.practice ? "practice" : "home"))
+  .then(() => go(location.hash === "#chair" ? "chair" : location.hash === "#practice" && db.practice ? "practice" : "home"))
   .catch((err) => (view.innerHTML = problem(err)));
 
 function reviews() {

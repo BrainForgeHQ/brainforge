@@ -18,7 +18,7 @@ from brainforge.text import _tokens
 DOCUMENTARY = frozenset({
     "bezos", "jensen", "mcneill", "dunford", "hormozi", "damodaran",
     "duke", "goldratt", "lencioni", "andreessen", "ng", "torres",
-    "cialdini", "munger", "drucker", "edmondson",
+    "cialdini", "munger", "drucker", "edmondson", "harnish",
 })
 
 HOME = Path(".brainforge/organizations")

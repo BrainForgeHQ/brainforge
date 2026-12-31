@@ -1,0 +1,72 @@
+{
+  "models": {
+    "scaling": {
+      "name": "Cuatro decisiones para escalar",
+      "principle": "Scaling Up agrupa las decisiones para crecer en personas, estrategia, ejecución y efectivo.",
+      "boundary": "El área más débil puede cambiar de un trimestre al siguiente."
+    },
+    "people": {
+      "name": "Responsabilidad por función",
+      "principle": "Las herramientas de Scaling Up incluyen un mapa de responsabilidades por función, un plan estratégico de una página con prioridades trimestrales y reuniones periódicas para seguir la ejecución.",
+      "boundary": "Nombrar un responsable no le concede autoridad ni capacidad."
+    },
+    "strategy": {
+      "name": "Estrategia en una página",
+      "principle": "Las herramientas de Scaling Up incluyen un mapa de responsabilidades por función, un plan estratégico de una página con prioridades trimestrales y reuniones periódicas para seguir la ejecución.",
+      "boundary": "Una meta de ventas aislada no define cómo competir."
+    },
+    "execution": {
+      "name": "Ritmo de ejecución",
+      "principle": "Las herramientas de Scaling Up incluyen un mapa de responsabilidades por función, un plan estratégico de una página con prioridades trimestrales y reuniones periódicas para seguir la ejecución.",
+      "boundary": "Los reportes no sustituyen las decisiones."
+    },
+    "cash": {
+      "name": "Ciclo de efectivo",
+      "principle": "Harnish propone identificar el área que más limita el crecimiento. Señala la dependencia de esfuerzos extraordinarios como síntoma de ejecución deficiente y recomienda calcular el ciclo de conversión de efectivo.",
+      "boundary": "Los promedios pueden ocultar picos de pagos."
+    },
+    "capacity": {
+      "name": "Ejecución repetible",
+      "principle": "Harnish propone identificar el área que más limita el crecimiento. Señala la dependencia de esfuerzos extraordinarios como síntoma de ejecución deficiente y recomienda calcular el ciclo de conversión de efectivo.",
+      "boundary": "El exceso de horas también puede tener causas temporales."
+    }
+  },
+  "edges": [
+    {
+      "subject": "crecimiento",
+      "relation": "requiere coordinar",
+      "object": "personas, estrategia, ejecución y efectivo",
+      "source": "https://scalingup.com/books/scaling-up"
+    },
+    {
+      "subject": "mapa funcional",
+      "relation": "aclara",
+      "object": "responsabilidad",
+      "source": "https://scalingup.com/growth-tools"
+    },
+    {
+      "subject": "plan de una página",
+      "relation": "conecta",
+      "object": "meta y prioridades trimestrales",
+      "source": "https://scalingup.com/growth-tools"
+    },
+    {
+      "subject": "reuniones periódicas",
+      "relation": "facilitan",
+      "object": "seguimiento",
+      "source": "https://scalingup.com/growth-tools"
+    },
+    {
+      "subject": "ciclo de conversión",
+      "relation": "orienta",
+      "object": "análisis de liquidez",
+      "source": "https://scalingup.com/blog/4-decisions-that-will-help-your-company-grow"
+    },
+    {
+      "subject": "esfuerzo extraordinario",
+      "relation": "puede revelar",
+      "object": "problemas de ejecución",
+      "source": "https://scalingup.com/blog/4-decisions-that-will-help-your-company-grow"
+    }
+  ]
+}

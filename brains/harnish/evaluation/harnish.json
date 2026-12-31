@@ -1,0 +1,84 @@
+{
+  "editorial": [
+    {
+      "id": "scaling",
+      "question": "¿Cómo escalar?",
+      "status": "supported",
+      "cases": [
+        "scaling"
+      ],
+      "sources": [
+        "https://scalingup.com/books/scaling-up"
+      ]
+    },
+    {
+      "id": "people",
+      "question": "¿Cómo asignar funciones?",
+      "status": "supported",
+      "cases": [
+        "people"
+      ],
+      "sources": [
+        "https://scalingup.com/growth-tools"
+      ]
+    },
+    {
+      "id": "strategy",
+      "question": "¿Cómo definir la estrategia?",
+      "status": "supported",
+      "cases": [
+        "strategy"
+      ],
+      "sources": [
+        "https://scalingup.com/growth-tools"
+      ]
+    },
+    {
+      "id": "execution",
+      "question": "¿Qué revisar en el trimestre?",
+      "status": "supported",
+      "cases": [
+        "execution"
+      ],
+      "sources": [
+        "https://scalingup.com/growth-tools"
+      ]
+    },
+    {
+      "id": "cash",
+      "question": "¿Cómo cuidar la liquidez?",
+      "status": "supported",
+      "cases": [
+        "cash"
+      ],
+      "sources": [
+        "https://scalingup.com/blog/4-decisions-that-will-help-your-company-grow"
+      ]
+    },
+    {
+      "id": "capacity",
+      "question": "¿Cómo detectar sobrecarga?",
+      "status": "supported",
+      "cases": [
+        "capacity"
+      ],
+      "sources": [
+        "https://scalingup.com/blog/4-decisions-that-will-help-your-company-grow"
+      ]
+    },
+    {
+      "id": "signed",
+      "question": "¿Cómo escalar?",
+      "signed_only": true,
+      "status": "insufficient_evidence",
+      "withheld": [
+        "scaling"
+      ]
+    },
+    {
+      "id": "unknown",
+      "question": "¿Cuánto mide Marte?",
+      "status": "no_match"
+    }
+  ]
+}

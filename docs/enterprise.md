@@ -31,7 +31,7 @@ python3 -m brainforge.enterprise watch operaciones manual --credential "$k/demo.
 
 El catálogo documental compartido admite `bezos`, `jensen`, [`hormozi`](../brains/hormozi/assets/research/notes.md), [`dunford`](../brains/dunford/assets/research/notes.md), [`damodaran`](../brains/damodaran/assets/research/notes.md) y [`mcneill`](../brains/mcneill/README.md).
 También admite `duke`, `goldratt`, `lencioni`, `andreessen`, `ng`, `torres`, `cialdini`,
-`munger`, `drucker` y `edmondson`. Salvo Bezos y Huang, la actualización es manual. Sus notas son paráfrasis editoriales y quedan fuera del filtro de fuentes firmadas. Las notas internas
+`munger`, `drucker`, `edmondson` y `harnish`. Salvo Bezos y Huang, la actualización es manual. Sus notas son paráfrasis editoriales y quedan fuera del filtro de fuentes firmadas. Las notas internas
 pertenecen a una sola organización. Quien tenga acceso al experto puede leer sus notas
 aprobadas. El permiso se retira con `remove producto operaciones` o `revoke producto`
 y la credencial del responsable. Los propietarios ven todos los expertos.
@@ -378,3 +378,48 @@ Los criterios documentales se vuelven a consultar al abrir. Las preguntas
 preparadas se pueden revisar sin Ollama. La deliberación opcional envía
 al modelo local el objetivo, la decisión y los hechos con el catálogo
 de los participantes. Se audita por separado y no guarda decisiones.
+
+## Board Chairman
+
+Studio ofrece la sección Board Chairman. Se selecciona la presidencia y se
+escribe un objetivo de hasta 1,200 caracteres. Se admiten de dos a ocho
+participantes, contando a la presidencia. El filtro de textos firmados
+excluye los resúmenes editoriales, incluido el perfil inicial de
+[Verne Harnish](../brains/harnish/assets/research/notes.md).
+
+Para MCP usa `ask_board`. Para HTTP usa `POST /v1/board`. Ambos admiten el
+siguiente objeto.
+
+```json
+{"chairman":"harnish","experts":[],"question":"¿Cómo escalar la oferta sin agotar la caja y medir la rentabilidad?"}
+```
+
+Con la lista vacía y una presidencia, el motor busca hasta cuatro acompañantes
+autorizados. Prioriza términos del objetivo que la presidencia no cubre.
+Con una lista explícita incluye la presidencia entre los identificadores.
+Solo se cobran las consultas efectivas de los participantes. El filtro de
+permisos de la organización también se aplica a la selección automática.
+
+El campo `session` contiene la pregunta de apertura, la agenda, controles
+cruzados, tareas sugeridas y plazos relativos. La lógica usa el primer
+caso documental respaldado por participante. Si falta alguno, se devuelve
+`collect_evidence` sin plan de acción. El estado `ready_for_review` indica
+que hay material para debatir. La aprobación corresponde a la organización.
+Sin `chairman` se conserva el comportamiento anterior. El modo presidido
+funciona sin Ollama. La síntesis generativa sigue siendo opcional.
+
+El acceso directo `http://127.0.0.1:8765/#chair` abre el ejercicio privado
+si existe `.brainforge/strategy.json`. El escenario contiene el objetivo,
+los miembros, las preguntas, los supuestos del simulador y las acciones.
+Es un ejercicio de crecimiento con supuestos configurados en el equipo.
+Studio local lo muestra sin autenticación a quien tenga acceso a ese puerto
+desde la máquina. El archivo no se incluye en Git ni en las respuestas
+del adaptador MCP o del servicio empresarial.
+
+El seguimiento se guarda en localStorage por navegador, origen y plan.
+La copia HTML independiente y Studio no sincronizan los resultados.
+Los controles con resultado adverso o disputado impiden avanzar. Cada
+control necesita un responsable y una referencia. La aplicación comprueba
+que se registren, pero la validez de los documentos requiere revisión humana.
+Los cambios de escenario son simulaciones temporales. La impresión de una
+página conserva los supuestos base.

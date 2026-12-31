@@ -1,0 +1,41 @@
+[[cases]]
+id = "scaling"
+terms = "harnish scaling escalar escalamiento expansión"
+action = "Pide a cada área una evidencia del obstáculo principal y elige uno para el trimestre."
+check = "¿Qué restricción impediría cumplir la meta aunque las otras tres áreas funcionaran?"
+sources = ["https://scalingup.com/books/scaling-up"]
+
+[[cases]]
+id = "people"
+terms = "personas funciones responsables delegar responsabilidad"
+action = "Asigna una persona con autoridad y un indicador por función. Revisa responsabilidades duplicadas o vacías."
+check = "¿Quién responde por el resultado y puede corregirlo?"
+sources = ["https://scalingup.com/growth-tools"]
+
+[[cases]]
+id = "strategy"
+terms = "estrategia estratégica estratégico planificación"
+action = "Resume cliente prioritario, promesa medible, renuncias y la meta del trimestre en una página."
+check = "¿Qué dejaremos de hacer para sostener la promesa al cliente?"
+sources = ["https://scalingup.com/growth-tools"]
+
+[[cases]]
+id = "execution"
+terms = "ejecución trimestre trimestral trimestrales reuniones tablero"
+action = "Revisa semanalmente un indicador adelantado por prioridad. Cierra cada desvío con responsable y fecha."
+check = "¿Qué decisión cambia esta semana si el indicador se desvía?"
+sources = ["https://scalingup.com/growth-tools"]
+
+[[cases]]
+id = "cash"
+terms = "caja cobro cobrar cobranza liquidez efectivo desfase tesorería"
+action = "Cruza las fechas de pago y cobro por operación. Proyecta el saldo mínimo semanal y prueba una cobranza más lenta antes de ampliar."
+check = "¿En qué semana se agotaría la caja disponible bajo el escenario adverso?"
+sources = ["https://scalingup.com/blog/4-decisions-that-will-help-your-company-grow"]
+
+[[cases]]
+id = "capacity"
+terms = "heroísmo sobrecarga repetibilidad"
+action = "Compara las horas por operación y las excepciones que requieren dirección al aumentar el volumen."
+check = "¿Qué resultado depende de intervenciones extraordinarias?"
+sources = ["https://scalingup.com/blog/4-decisions-that-will-help-your-company-grow"]

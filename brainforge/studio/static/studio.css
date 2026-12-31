@@ -907,3 +907,23 @@ dialog,
 }
 .assessment dt { color: var(--muted); }
 .assessment dd { margin: 0; text-align: right; font-weight: 700; }
+
+#chair-output h2 { margin-top: 24px; }
+#chair-output .panel h2 { margin-top: 0; }
+#chair-output summary { line-height: 1.65; cursor: pointer; }
+.chair-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px,100%), 1fr)); gap: 14px; }
+.chair-grid input, .chair-grid select, #chair-form select { width:100%; min-width:0; border:1px solid var(--rule); padding:10px; background:white; border-radius:8px; }
+.chair-grid label { display:grid; gap:6px; }
+@media print {
+  #side, #shell > header, button, #chair-form { display:none !important; }
+  #shell, main { margin:0 !important; padding:0; }
+  #chair-output .panel, #chair-output .note { break-inside:avoid; }
+}
+#chair-brief-print { display:none; }
+@media print {
+  body:has(#chair-brief-print) > :not(#chair-brief-print) { display:none !important; }
+  #chair-brief-print { display:block; font:10pt/1.32 system-ui; color:#151b31; }
+  #chair-brief-print h1 { font-size:20pt; margin:8pt 0; }
+  #chair-brief-print h2 { font-size:13pt; margin:10pt 0 5pt; }
+  #chair-brief-print p { margin:5pt 0; }
+}
