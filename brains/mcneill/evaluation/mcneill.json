@@ -1,0 +1,112 @@
+{
+  "editorial": [
+    {
+      "id": "algorithm",
+      "question": "¿Cómo aplico The Algorithm?",
+      "status": "supported",
+      "cases": [
+        "algorithm"
+      ],
+      "sources": [
+        "https://www.penguinrandomhouse.com/books/799958/the-algorithm-by-jon-mcneill/",
+        "https://www.dvx.ventures/the-algorithm"
+      ]
+    },
+    {
+      "id": "requirements",
+      "question": "¿Qué requisitos cuestionar?",
+      "status": "supported",
+      "cases": [
+        "requirements"
+      ],
+      "sources": [
+        "https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=engineering%20design%20files",
+        "https://www.dvx.ventures/the-algorithm"
+      ]
+    },
+    {
+      "id": "delete",
+      "question": "¿Cómo eliminar aprobaciones redundantes?",
+      "status": "supported",
+      "cases": [
+        "delete"
+      ],
+      "sources": [
+        "https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=go%20back%20and%20and%20put",
+        "https://www.dvx.ventures/the-algorithm"
+      ]
+    },
+    {
+      "id": "simplify",
+      "question": "¿Cómo simplificar configuraciones?",
+      "status": "supported",
+      "cases": [
+        "simplify"
+      ],
+      "sources": [
+        "https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=two%20or%20three%20options%20online",
+        "https://www.dvx.ventures/the-algorithm"
+      ]
+    },
+    {
+      "id": "cycle",
+      "question": "¿Cómo reducir el tiempo de ciclo?",
+      "status": "supported",
+      "cases": [
+        "cycle"
+      ],
+      "sources": [
+        "https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=quality%20flaws",
+        "https://www.nbim.no/en/news-and-insights/podcast/2026/jon-mcneill-the-algorithm-behind-tesla-and-spacex-why-automation-should-come-last-and-setting-unrealistic-goals/"
+      ]
+    },
+    {
+      "id": "automate",
+      "question": "¿Qué conviene automatizar?",
+      "status": "supported",
+      "cases": [
+        "automate"
+      ],
+      "sources": [
+        "https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=our%20rule%20is%20we%20automate%20last",
+        "https://fs.blog/knowledge-project-podcast/jon-mcneill/"
+      ]
+    },
+    {
+      "id": "focus",
+      "question": "¿Cómo priorizar el trabajo semanal?",
+      "status": "supported",
+      "cases": [
+        "focus"
+      ],
+      "sources": [
+        "https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=absolutely%20existential"
+      ]
+    },
+    {
+      "id": "incentives",
+      "question": "¿Qué incentivos conviene revisar?",
+      "status": "supported",
+      "cases": [
+        "incentives"
+      ],
+      "sources": [
+        "https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=currency%20of%20promotion"
+      ]
+    },
+    {
+      "id": "signed",
+      "question": "¿Qué automatizar?",
+      "signed_only": true,
+      "status": "insufficient_evidence",
+      "withheld": [
+        "automate"
+      ]
+    },
+    {
+      "id": "unknown",
+      "question": "¿Cuánto mide Marte?",
+      "status": "no_match"
+    }
+  ]
+}

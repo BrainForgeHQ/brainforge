@@ -29,7 +29,8 @@ done
 python3 -m brainforge.enterprise watch operaciones manual --credential "$k/demo.editor"
 ```
 
-Solo `bezos` y `jensen` admiten el catálogo documental compartido. Las notas internas
+El catálogo documental compartido admite `bezos`, `jensen` y [`mcneill`](../brains/mcneill/README.md).
+La actualización de McNeill es manual. Las notas internas
 pertenecen a una sola organización. Quien tenga acceso al experto puede leer sus notas
 aprobadas. El permiso se retira con `remove producto operaciones` o `revoke producto`
 y la credencial del responsable. Los propietarios ven todos los expertos.

@@ -152,7 +152,7 @@ class Workspace:
         slug(expert)
         if not title.strip() or len(title) > 150:
             raise ValueError("Missing or oversized expert title")
-        if documentary and expert not in {"bezos", "jensen"}:
+        if documentary and expert not in {"bezos", "jensen", "mcneill"}:
             raise ValueError("Only reviewed documentary catalogs can be linked")
         self.db.execute("INSERT INTO experts VALUES (?,?,?)",
                         (expert, title, expert if documentary else None))

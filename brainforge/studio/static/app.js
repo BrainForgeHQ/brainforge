@@ -116,7 +116,7 @@ const portrait = (id) =>
     ? `<img class="avatar" alt="" src="/${id}.jpg">`
     : `<span class="circle">${icon("people")}</span>`;
 const description = (e) =>
-  ({ jensen: "Tecnología e IA", bezos: "Estrategia empresarial" })[e.id] ||
+  ({ jensen: "Tecnología e IA", bezos: "Estrategia empresarial", mcneill: "Operaciones · The Algorithm" })[e.id] ||
   "Perfil documental";
 const head = (title, sub) =>
   `<h1>${esc(title)}</h1><p class="intro">${esc(sub)}</p>`;
@@ -152,7 +152,7 @@ function historyList(items) {
 function home() {
   view.innerHTML = `<div class="hero">${wave()}<h1>¿Qué quieres decidir hoy?</h1><p>Plantea tu objetivo y BrainForge reunirá a los expertos adecuados.</p>
  <form class="prompt" id="start">${icon("spark", 22)}<input aria-label="Objetivo del board" required maxlength="1200" placeholder="Escribe tu pregunta o decisión…" id="goal"><button class="primary">Preparar board ${icon("arrow", 18)}</button></form></div>
- ${section("Mis expertos", "experts", "Ver todos")}${cards(db.experts.slice(0, 2))}
+ ${section("Mis expertos", "experts", "Ver todos")}${cards(db.experts.slice(0, 3))}
  ${section("Decisiones recientes", "history", "Ver historial")}${historyList(db.decisions.slice(0, 3))}`;
   $("start").onsubmit = (e) => {
     e.preventDefault();
@@ -176,7 +176,7 @@ function noteLink(e) {
     }
   } catch {}
   return (
-    `<p>${esc(e.summary || e.quote)}<small>${esc({ signed_article: "Texto firmado", unverified_speaker: "Hablante sin verificar", commentary: "Comentario" }[e.kind] || "Documento")} · ` +
+    `<p>${esc(e.summary || e.quote)}<small>${esc({ signed_article: "Texto firmado", unverified_speaker: "Hablante sin verificar", commentary: "Comentario", interview: "Entrevista transcrita" }[e.source_type || e.kind] || "Documento")} · ` +
     (url
       ? `<a target="_blank" rel="noreferrer" href="${esc(url)}">${esc(name)} ↗</a>`
       : esc(e.source)) +

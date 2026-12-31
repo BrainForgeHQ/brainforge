@@ -1,0 +1,55 @@
+[[cases]]
+id = "algorithm"
+terms = "algorithm algoritmo mcneill hipercrecimiento procesos operaciones pasos"
+action = "Elige un flujo y documenta su resultado. Revisa cada requisito con su responsable, prueba una eliminación reversible, simplifica el recorrido, mide el ciclo y automatiza solo lo que ya funciona."
+check = "¿En qué etapa estamos y qué evidencia permite avanzar a la siguiente?"
+sources = ["https://www.penguinrandomhouse.com/books/799958/the-algorithm-by-jon-mcneill/", "https://www.dvx.ventures/the-algorithm"]
+
+[[cases]]
+id = "requirements"
+terms = "requisito requisitos requerimiento requerimientos cuestionar supuestos especificaciones"
+action = "Pide a la persona responsable un caso reciente en el que el requisito evitó un problema. Separa obligaciones vigentes de costumbres internas."
+check = "¿Qué fallo concreto previene este requisito y quién lo puede demostrar?"
+sources = ["https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=engineering%20design%20files", "https://www.dvx.ventures/the-algorithm"]
+
+[[cases]]
+id = "delete"
+terms = "eliminar eliminación suprimir borrar redundancia redundancias innecesario innecesarios burocracia trámites aprobaciones"
+action = "Dibuja el recorrido completo. Prueba a omitir un paso redundante en un grupo pequeño, define cómo restaurarlo y registra errores, devoluciones y trabajo desplazado."
+check = "¿Qué empeora si retiramos este paso y cómo podríamos restaurarlo?"
+sources = ["https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=go%20back%20and%20and%20put", "https://www.dvx.ventures/the-algorithm"]
+
+[[cases]]
+id = "simplify"
+terms = "simplificar simplificación optimizar optimización complejidad configuración configuraciones variantes fricciones"
+action = "Agrupa los recorridos frecuentes en unas pocas opciones y conserva una salida para excepciones. Compara finalización, errores y solicitudes de ayuda."
+check = "¿Qué opción podemos agrupar sin dejar fuera un caso importante?"
+sources = ["https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=two%20or%20three%20options%20online", "https://www.dvx.ventures/the-algorithm"]
+
+[[cases]]
+id = "cycle"
+terms = "acelerar aceleración ciclo ciclos demoras esperas lentitud cuellos velocidad throughput"
+action = "Mide el tiempo total, distingue espera de trabajo efectivo y reduce una espera en un piloto. Revisa los errores antes de ampliar el volumen."
+check = "¿Bajó el tiempo total sin aumentar los errores ni el retrabajo?"
+sources = ["https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=quality%20flaws", "https://www.nbim.no/en/news-and-insights/podcast/2026/jon-mcneill-the-algorithm-behind-tesla-and-spacex-why-automation-should-come-last-and-setting-unrealistic-goals/"]
+
+[[cases]]
+id = "automate"
+terms = "automatizar automatización automatizando automatizamos automatizado automatizada automatizaciones automatize automate automation rpa"
+action = "Antes de automatizar, cuestiona los requisitos, elimina pasos, simplifica y ensaya el flujo manual a mayor ritmo. Automatiza primero la parte estable y deriva las excepciones a una persona."
+check = "¿Qué errores y excepciones persisten al ejecutar el flujo sin automatización?"
+sources = ["https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=our%20rule%20is%20we%20automate%20last", "https://fs.blog/knowledge-project-podcast/jon-mcneill/"]
+
+[[cases]]
+id = "focus"
+terms = "priorizar priorización prioridades urgencia semanales semanal cadencia"
+action = "Escoge dos obstáculos, asigna un responsable a cada uno y revisa semanalmente qué cambió y qué decisión hace falta."
+check = "¿Qué obstáculo concreto se resolvió desde la última revisión?"
+sources = ["https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=absolutely%20existential"]
+
+[[cases]]
+id = "incentives"
+terms = "incentivos incentivo promociones ascensos recompensas premiar"
+action = "Revisa las últimas promociones y contrasta los comportamientos premiados con el impacto que buscas. Incluye tanto resultados como efectos adversos."
+check = "¿Qué conducta conviene repetir para conseguir un ascenso en la práctica?"
+sources = ["https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=currency%20of%20promotion"]

@@ -1,0 +1,64 @@
+{
+  "https://www.penguinrandomhouse.com/books/799958/the-algorithm-by-jon-mcneill/": {
+    "summary": "McNeill recoge en The Algorithm el método de cinco pasos que aprendió de Elon Musk durante su etapa en Tesla y describe su uso en otras empresas.",
+    "kind": "commentary",
+    "sha256": "a45da6f97237b6a207154c460487cd4ef13dffadb378ed87c8b249ca86dcf11c"
+  },
+  "https://www.dvx.ventures/the-algorithm": {
+    "summary": "La presentación de DVx sitúa la revisión de requisitos y la eliminación de pasos antes de la simplificación, la aceleración y la automatización.",
+    "kind": "commentary",
+    "sha256": "392e16c03586730593ecfe87955d046b0c792e2c38be8c850624dc0bb9eb9e79"
+  },
+  "https://fs.blog/knowledge-project-podcast/jon-mcneill/": {
+    "summary": "El resumen de la conversación con Shane Parrish sitúa la automatización al final de la secuencia.",
+    "kind": "commentary",
+    "sha256": "f476b3882fc27ce91f1cefd78376b763f6012dd4e374297761a1e0ec141e3015"
+  },
+  "https://www.nbim.no/en/news-and-insights/podcast/2026/jon-mcneill-the-algorithm-behind-tesla-and-spacex-why-automation-should-come-last-and-setting-unrealistic-goals/": {
+    "summary": "La entrevista con Nicolai Tangen presenta la reducción del ciclo como una etapa posterior a simplificar y anterior a automatizar.",
+    "kind": "commentary",
+    "sha256": "5d15c08576cea732e7225ddd1aa8d5241205a0dcd95d7133f26a9748c705126e"
+  },
+  "https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=engineering%20design%20files": {
+    "summary": "McNeill describe cómo rastrear un requisito hasta quien lo especificó para comprobar si sigue siendo necesario.",
+    "kind": "commentary",
+    "source_type": "interview",
+    "sha256": "8dd5ea406a9f885e076e3bc92f9837478204d2b2353cbeacbbed9898e5cd9adc"
+  },
+  "https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=go%20back%20and%20and%20put": {
+    "summary": "McNeill propone identificar los pasos que aportan valor al comprador y experimentar con la eliminación de actividades que puedan restituirse.",
+    "kind": "commentary",
+    "source_type": "interview",
+    "sha256": "9bbed4cd4e362af41bc02fed9d8b6fdbf9b49fd5ea9719ee73ae2e393ef911fd"
+  },
+  "https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=two%20or%20three%20options%20online": {
+    "summary": "En el canal de venta en línea de Tesla, McNeill recuerda que redujeron las configuraciones ofrecidas para simplificar la compra.",
+    "kind": "commentary",
+    "source_type": "interview",
+    "sha256": "bb91f56874585b8776d45f1f08a22aaa1c7ef9caeb50a6de5e84cd1657661966"
+  },
+  "https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=quality%20flaws": {
+    "summary": "McNeill explica que acelerar el flujo simplificado puede dejar al descubierto problemas de calidad.",
+    "kind": "commentary",
+    "source_type": "interview",
+    "sha256": "ca963880e8dbd36d49fe28be4d77e7839768f0f8985f224aa86577a664bc6c99"
+  },
+  "https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=our%20rule%20is%20we%20automate%20last": {
+    "summary": "McNeill advierte que automatizar antes de comprobar la necesidad de una operación puede perpetuar trabajo innecesario.",
+    "kind": "commentary",
+    "source_type": "interview",
+    "sha256": "ae16586a561e3d81a74dd51b7b90fe5d091becc06b834bc54f8ce6fd1b11d4ee"
+  },
+  "https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=absolutely%20existential": {
+    "summary": "Al describir la gestión de Musk, McNeill destaca el seguimiento semanal de unos pocos problemas decisivos con equipos responsables.",
+    "kind": "commentary",
+    "source_type": "interview",
+    "sha256": "66dff8a1cfc141d704aa45f1d1606a9e381d789a46c3c2582b8371556e17a550"
+  },
+  "https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=currency%20of%20promotion": {
+    "summary": "McNeill relaciona los criterios de promoción con la disposición a asumir riesgos y a buscar resultados observables.",
+    "kind": "commentary",
+    "source_type": "interview",
+    "sha256": "ec791e85f854f2cbc33d733221903b63716378dced1fe134dac96968d17e7669"
+  }
+}

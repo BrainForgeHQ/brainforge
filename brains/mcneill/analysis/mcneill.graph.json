@@ -1,0 +1,130 @@
+{
+  "models": {
+    "algorithm": {
+      "name": "The Algorithm · Orden de intervención",
+      "principle": "Cuestiona los requisitos, elimina lo prescindible, simplifica lo que queda, acorta el ciclo y automatiza al final.",
+      "boundary": "Una meta de velocidad no autoriza retirar controles obligatorios."
+    },
+    "requirements": {
+      "name": "1 · Cuestionar requisitos",
+      "principle": "Identifica la necesidad que dio origen a cada requisito y quién puede verificarla.",
+      "boundary": "Una condición mal documentada aún puede proteger al cliente."
+    },
+    "delete": {
+      "name": "2 · Eliminar pasos",
+      "principle": "Prueba si un paso aporta valor antes de dedicar recursos a mejorarlo.",
+      "boundary": "Que el cliente no vea un control no demuestra que sea prescindible."
+    },
+    "simplify": {
+      "name": "3 · Simplificar el recorrido",
+      "principle": "Reduce variantes y decisiones que dificultan completar la tarea.",
+      "boundary": "Dos opciones que parecen iguales pueden atender necesidades diferentes."
+    },
+    "cycle": {
+      "name": "4 · Acortar el ciclo",
+      "principle": "Acorta el tiempo de principio a fin y observa qué falla al aumentar el ritmo.",
+      "boundary": "Una etapa más rápida puede dejar una cola mayor en la siguiente."
+    },
+    "automate": {
+      "name": "5 · Automatizar al final",
+      "principle": "Automatiza una tarea cuando hayas comprobado que debe existir y funciona de forma estable.",
+      "boundary": "La automatización puede multiplicar errores o consolidar tareas evitables."
+    },
+    "focus": {
+      "name": "Prioridades semanales",
+      "principle": "Concentra la atención directiva en pocos obstáculos críticos.",
+      "boundary": "Una revisión semanal no sustituye el trabajo de resolver el problema."
+    },
+    "incentives": {
+      "name": "Incentivos y conducta",
+      "principle": "Las conductas que se premian indican al equipo qué riesgos puede asumir.",
+      "boundary": "Premiar volumen aislado puede ocultar costos o daños a otros equipos."
+    }
+  },
+  "edges": [
+    {
+      "subject": "método",
+      "relation": "ordena",
+      "object": "intervenciones",
+      "source": "https://www.penguinrandomhouse.com/books/799958/the-algorithm-by-jon-mcneill/"
+    },
+    {
+      "subject": "método",
+      "relation": "ordena",
+      "object": "intervenciones",
+      "source": "https://www.dvx.ventures/the-algorithm"
+    },
+    {
+      "subject": "revisión de requisitos",
+      "relation": "identifica a",
+      "object": "quien especificó el requisito",
+      "source": "https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=engineering%20design%20files"
+    },
+    {
+      "subject": "revisión de requisitos",
+      "relation": "precede a",
+      "object": "eliminación",
+      "source": "https://www.dvx.ventures/the-algorithm"
+    },
+    {
+      "subject": "eliminación reversible",
+      "relation": "pone a prueba",
+      "object": "valor para el comprador",
+      "source": "https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=go%20back%20and%20and%20put"
+    },
+    {
+      "subject": "eliminación",
+      "relation": "precede a",
+      "object": "simplificación",
+      "source": "https://www.dvx.ventures/the-algorithm"
+    },
+    {
+      "subject": "reducción de configuraciones",
+      "relation": "simplifica",
+      "object": "compra en línea",
+      "source": "https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=two%20or%20three%20options%20online"
+    },
+    {
+      "subject": "simplificación",
+      "relation": "precede a",
+      "object": "aceleración",
+      "source": "https://www.dvx.ventures/the-algorithm"
+    },
+    {
+      "subject": "aceleración",
+      "relation": "puede revelar",
+      "object": "fallos de calidad",
+      "source": "https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=quality%20flaws"
+    },
+    {
+      "subject": "aceleración",
+      "relation": "precede a",
+      "object": "automatización",
+      "source": "https://www.nbim.no/en/news-and-insights/podcast/2026/jon-mcneill-the-algorithm-behind-tesla-and-spacex-why-automation-should-come-last-and-setting-unrealistic-goals/"
+    },
+    {
+      "subject": "automatización prematura",
+      "relation": "puede perpetuar",
+      "object": "trabajo innecesario",
+      "source": "https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=our%20rule%20is%20we%20automate%20last"
+    },
+    {
+      "subject": "automatización",
+      "relation": "ocupa",
+      "object": "último lugar del método",
+      "source": "https://fs.blog/knowledge-project-podcast/jon-mcneill/"
+    },
+    {
+      "subject": "seguimiento semanal",
+      "relation": "concentra",
+      "object": "prioridades",
+      "source": "https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=absolutely%20existential"
+    },
+    {
+      "subject": "criterios de promoción",
+      "relation": "influyen en",
+      "object": "conducta",
+      "source": "https://www.datacamp.com/podcast/the-algorithm-for-hypergrowth#:~:text=currency%20of%20promotion"
+    }
+  ]
+}

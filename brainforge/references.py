@@ -23,4 +23,6 @@ def _references(catalog, expert, directory):
             "summary": note["summary"], "kind": note["kind"], "url": url,
             "file": passage.source_title, "paragraph": int(passage.metadata["paragraph"]),
         }
+        if note["kind"] == "commentary" and note.get("source_type") == "interview":
+            result[url]["source_type"] = "interview"
     return result
