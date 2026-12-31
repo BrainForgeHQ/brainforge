@@ -10,7 +10,7 @@ import sqlite3
 import uuid
 from zoneinfo import ZoneInfo
 
-from brainforge.studio import chair
+from brainforge.studio import chair, learning
 
 ROOT = Path(".brainforge/councils")
 
@@ -118,7 +118,7 @@ def review(plan, items, meetings, today):
                 warnings=warnings, overdue=overdue, blocked=blocked, upcoming=soon,
                 proposed=sum(a["status"] == "proposed" for a in items), active=len(active),
                 focus=last.get("focus"), strategy=plan["objective"], chairman=plan["chairman"],
-                agenda=plan["council"]["topics"])
+                agenda=list(plan["council"]["topics"]))
 
 
 def available():
@@ -152,11 +152,20 @@ def dispatch(action, data, *, now=None):
             elif day < monday.isoformat():
                 meetings.append(json.loads(body))
                 break
-        if action in ("meeting", "commitment"):
+        if action in ("meeting", "commitment", "forecast", "outcome"):
             if type(data.get("revision")) is not int or data["revision"] != rev:
                 raise ValueError("El consejo cambió en otra ventana. Recarga antes de guardar.")
             record = dict(items=items, recorded=moment.isoformat(), day=today.isoformat())
-            if action == "meeting":
+            if action in ("forecast", "outcome"):
+                trials = learning.load(db, today)
+                if action == "forecast":
+                    value = learning.predict(plan, items, data, today, trials)
+                    title = value["task"]
+                else:
+                    value = learning.evaluate(trials, data, today)
+                    title = next(t["task"] for t in trials if t["id"] == value["forecast"])
+                record.update(title=title, assessment=value)
+            elif action == "meeting":
                 day = date.fromisoformat(data["day"])
                 if day > today or (meetings and day.isoformat() < meetings[0]["day"]):
                     raise ValueError("El acta debe ser posterior o igual a la última y no futura.")
@@ -181,7 +190,8 @@ def dispatch(action, data, *, now=None):
             if existing:
                 return json.loads(existing[0])
             record = dict(day=today.isoformat(), recorded=moment.isoformat(), title="Revisión semanal",
-                          report=review(plan, items, meetings, today), items=items)
+                          report=learning.enrich(review(plan, items, meetings, today),
+                                                 learning.load(db, today), today), items=items)
         elif action != "state":
             raise ValueError("Acción desconocida.")
         if action != "state":
@@ -195,9 +205,10 @@ def dispatch(action, data, *, now=None):
         friday = today + timedelta(days=(4 - today.weekday()) % 7)
         if friday == today and moment.hour >= 9:
             friday += timedelta(days=7)
-        return dict(name=settings["name"], objective=plan["objective"], members=plan["members"], today=today.isoformat(), next=friday.isoformat(),
+        trials = learning.load(db, today)
+        return dict(trials=trials, name=settings["name"], objective=plan["objective"], members=plan["members"], today=today.isoformat(), next=friday.isoformat(),
                     revision=rev, history=history, items=items, last=meetings[0] if meetings else None,
-                    review=review(plan, items, meetings, today))
+                    review=learning.enrich(review(plan, items, meetings, today), trials, today))
 
 
 if __name__ == "__main__":

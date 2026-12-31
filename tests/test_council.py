@@ -101,3 +101,99 @@ def test_council_link_refused(ledger):
     path.symlink_to(original)
     with pytest.raises(ValueError):
         ledger()
+
+
+def forecast(**kwargs):
+    return dict(revision=0, item="plan-0", metric="errors", baseline=2, baseline_source="Audit",
+                direction="max", target=0, confidence=80, due="2027-01-15", context="First") | kwargs
+
+
+def outcome(**kwargs):
+    return dict(revision=2, forecast=1, mode="applied", evidence="Document", lesson="Check the manifest",
+                reviewer="Operations", source="minutes", meeting=2, concern=False) | kwargs
+
+
+def test_prospective_test_retrieves_first_measurement_and_learns(ledger):
+    trial = ledger("forecast", forecast())
+    assert trial["review"]["learning"]["pending"][0]["due_now"] is False
+    ledger("meeting", minutes(1, "2027-01-10", (8, 0)), days=2)
+    ledger("meeting", minutes(2, "2027-01-15", (5, None)), days=7)
+    ledger("meeting", minutes(3, "2027-01-16", (4, 2)), days=8)
+    preview = ledger("meeting", minutes(4, "2027-01-17", (3, 0)), days=9)
+    assert preview["review"]["learning"]["total"] == 0
+    candidate = preview["trials"][0]["candidate"]
+    assert candidate["revision"] == 4 and not candidate["hit"]
+    with pytest.raises(ValueError):
+        ledger("outcome", outcome(revision=5, meeting=5), days=9)
+    state = ledger("outcome", outcome(revision=5, meeting=4), days=9)
+    learning = state["review"]["learning"]
+    assert (learning["hits"], learning["misses"], learning["brier"]) == (0, 1, .64)
+    assert state["items"] == trial["items"]
+    assert len(state["review"]["agenda"]) == 2
+    assert learning["lessons"][0]["reviewer"] == "Operations"
+    assert ledger("review", days=9)["report"]["learning"] == learning
+
+
+def test_zero_and_corrections_keep_original_record(ledger):
+    ledger("forecast", forecast())
+    ledger("meeting", minutes(1, "2027-01-15", (5, 0)), days=7)
+    first = ledger("outcome", outcome(), days=7)["review"]["learning"]
+    assert first["brier"] == .04 and first["hits"] == 1
+    assert first["lessons"][0]["delta"] == -2 and first["lessons"][0]["gap"] == 0
+    archived = ledger("review", days=7)
+    change = outcome(revision=4, source="manual", observed="2027-01-15", actual=3, reason="Correction")
+    with pytest.raises(ValueError):
+        ledger("outcome", change, days=7)
+    corrected = ledger("outcome", change | {"difference":"Audit adjustment"}, days=7)
+    stats = corrected["review"]["learning"]
+    assert stats["total"] == stats["misses"] == 1 and stats["lessons"][0]["replaces"] == 3
+    assert ledger("detail", {"revision":3})["assessment"]["actual"] == 0
+    assert ledger("review", days=7) == archived
+
+
+@pytest.mark.parametrize("mode", ["unused","uncertain"])
+def test_no_execution_or_comparison_not_a_failure(ledger, mode):
+    ledger("forecast", forecast())
+    stats = ledger("outcome", outcome(revision=1, mode=mode))["review"]["learning"]
+    assert stats["excluded"] == 1 and stats["brier"] is None and stats["total"] == 0
+    assert "actual" not in stats["lessons"][0]
+
+
+@pytest.mark.parametrize("bad", [dict(confidence=101), dict(confidence=True), dict(target=float("nan")),
+                                  dict(metric="unknown"), dict(due="2027-01-08"), dict(direction="foo"),
+                                  dict(item="unknown"), dict(baseline_source="")])
+def test_invalid_predictions_are_atomic(ledger, bad):
+    with pytest.raises(ValueError):
+        ledger("forecast", forecast(**bad))
+    assert not ledger()["trials"]
+
+
+def test_manual_window_and_duplicate_lock(ledger):
+    ledger("forecast", forecast(metric="cash", direction="min", target=5, confidence=None))
+    with pytest.raises(ValueError):
+        ledger("forecast", forecast(revision=1, metric="cash"))
+    for day in ("2027-01-14", "2027-01-22", "2027-01-16"):
+        with pytest.raises(ValueError):
+            ledger("outcome", outcome(revision=1, source="manual", actual=5, observed=day), days=7)
+    result = ledger("outcome", outcome(revision=1, source="manual", observed="2027-01-15",
+                                       actual=5, concern=True), days=7)
+    stats = result["review"]["learning"]
+    assert stats["hits"] == stats["adverse"] == 1 and stats["brier"] is None
+    assert stats["lessons"][0]["concern"] is True
+
+
+def test_private_learning_changes_agenda_only_for_matching_task(ledger):
+    from brainforge.studio.learning import adapt
+    ledger("forecast", forecast())
+    stats = ledger("outcome", outcome(revision=1, source="manual", observed="2027-01-15",
+                                      actual=3), days=7)["review"]["learning"]
+    session = dict(chairman="harnish", agenda=[dict(expert=k, countercheck="Check")
+                                             for k in ("bezos","duke")])
+    board = dict(session=session)
+    assert "memory" not in adapt(board, stats["lessons"])
+    board["scenario"] = dict(actions=[["duke", 7, "Manager", "Other", "Signed"]])
+    assert "memory" not in adapt(board, stats["lessons"])
+    board["scenario"]["actions"][0][3] = "Measure"
+    changed = adapt(board, stats["lessons"])
+    assert changed["session"]["agenda"][0]["expert"] == "duke"
+    assert changed["memory"]["Measure"]["concerns"] == 1

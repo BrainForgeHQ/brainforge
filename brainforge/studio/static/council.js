@@ -4,12 +4,112 @@ async function councilPage() {
   view.innerHTML = '<div id="council-page"><p>Recuperando el historial…</p></div>';
   const page = $("council-page");
   const labels = {proposed:"Propuesta",open:"En curso",blocked:"Bloqueado",done:"Completado",cancelled:"Cancelado"};
-  const kinds = {meeting:"Acta",commitment:"Compromiso",review:"Revisión semanal"};
+  const kinds = {forecast:"Predicción",outcome:"Evaluación",meeting:"Acta",commitment:"Compromiso",review:"Revisión semanal"};
   const fmt = n => n == null ? "Sin dato" : n.toLocaleString("es-MX", {maximumFractionDigits: 3});
   const dateLabel = iso => iso ? new Date(iso+"T12:00:00").toLocaleDateString("es-MX", {day:"numeric",month:"short",year:"numeric"}) : "Sin fecha";
   const expert = id => getExpert(id)?.name || id;
   const para = value => `<p class="minutes">${esc(value)}</p>`;
   let state;
+  function outcomeText(o) {
+    if (!o) return "";
+    if (o.mode==="unused") return "No aplicada";
+    if (o.mode==="uncertain") return "Sin comparación válida";
+    return (o.hit?"Meta alcanzada":"Meta no alcanzada")+(o.concern?" · Con efectos adversos":"");
+  }
+  function assessment(o) {
+    if (!o) return "";
+    if (o.target!=null) return para(o.context)+para(o.metric+" · Base "+fmt(o.baseline)+" · Meta "+(o.direction==="min"?"≥ ":"≤ ")+fmt(o.target)+" · "+dateLabel(o.due))+
+      para("Fuente inicial · "+o.baseline_source)+(o.confidence!=null?para("Probabilidad estimada · "+o.confidence+"%"):"");
+    return `<b>${outcomeText(o)}</b>`+
+      (o.actual!=null?para(dateLabel(o.day)+" · Resultado "+fmt(o.actual)+" · Cambio respecto a la base "+fmt(o.delta)+" · Resultado menos meta "+fmt(o.gap)):"")+
+      para(o.advice)+para("Lección · "+o.lesson)+para(o.reviewer+" · "+o.evidence)+
+      (o.meeting?para("Fuente · Acta #"+o.meeting):"")+
+      (o.difference?para("Diferencia con el acta · "+o.difference):"")+
+      (o.reason?para("Corrección de #"+o.replaces+" · "+o.reason):"");
+  }
+  function summary(l) {
+    if(!l) return "";
+    const due=l.pending.filter(t=>t.due_now).length;
+    return `<div class="panel"><h3>Evaluación del consejo</h3>
+      <p>${l.total ? l.hits+" de "+l.total+" metas alcanzadas · "+l.misses+" incumplidas · "+l.adverse+" con efectos adversos" : "Todavía no hay resultados comparables."}</p>
+      <small>${l.pending.length} pendientes · ${due} para revisar · ${l.excluded} sin comparación válida</small>
+      ${l.lessons.slice(0,3).map(t=>`<details><summary>${esc(t.metric)} · ${outcomeText(t)}</summary>${para(t.context)}${para(t.lesson)}${para(t.advice)}</details>`).join("")}
+      ${l.scored?`<details><summary>Error de probabilidad (Brier) · ${l.brier} · ${l.scored} pronósticos</summary><p>Promedio del error al cuadrado entre probabilidad y resultado binario. Cero es el mínimo y uno el máximo. Con pocos casos evita extrapolar.</p></details>`:""}
+      <small>El cumplimiento describe resultados observados. No demuestra que la acción los haya causado.</small></div>`;
+  }
+  function trialView(t) {
+    const c=t.candidate;
+    return `<div class="panel"><small>Predicción #${t.id} · ${esc(expert(t.expert)||"Consejo")} · ${esc(t.owner)}</small>
+      <b>${esc(t.task)}</b>${assessment(t)}
+      ${t.result?assessment(t.result):c?`<p class="note">Acta #${c.revision} · ${dateLabel(c.day)} · ${fmt(c.actual)} · ${c.hit?"Alcanza la meta":"No alcanza la meta"} · Pendiente de validar</p>`:
+      para(t.due>state.today?"Medición prevista del "+dateLabel(t.due)+" al "+dateLabel(t.end):
+      "Falta evidencia para el periodo del "+dateLabel(t.due)+" al "+dateLabel(t.end))}
+      <button class="text" data-eval="${t.id}">${t.result?"Corregir evaluación":"Registrar resultado"}</button></div>`;
+  }
+  function prediction() {
+    const eligible=state.items.filter(a=>!["cancelled","done"].includes(a.status));
+    if(!eligible.length) return modal("<p>Registra primero un compromiso vigente.</p>");
+    const select=state.review.metrics.map(m=>`<option>${esc(m.label)}</option>`).join("");
+    modal(`<h2>Fijar una predicción</h2><p>Registrar la prueba no autoriza la ejecución. La meta y el plazo quedan fijos.</p>
+      <form id="record-form" class="form">
+      <label>Recomendación del plan o compromiso<select name="item">${eligible.map(a=>`<option value="${esc(a.id)}">${esc(a.task)}</option>`).join("")}</select></label>
+      <label>Indicador<select name="metric">${select}</select></label>
+      <div id="precedents"></div>
+      <label>Hipótesis y contexto comparable<textarea name="context" maxlength="600" required></textarea></label>
+      <div class="chair-grid"><label>Valor inicial<input name="baseline" step="any" type="number" required></label>
+      <label>Fuente y fecha inicial<input name="baseline_source" maxlength="600" required></label></div>
+      <div class="chair-grid"><label>Condición<select name="direction"><option value="min">Al menos (≥)</option><option value="max">Como máximo (≤)</option></select></label>
+      <label>Meta<input type="number" step="any" name="target" required></label></div>
+      <label>Inicio de evaluación (7 días)<input type="date" name="due" required></label>
+      <label>Probabilidad de alcanzar la meta en % (opcional)<input type="number" min="0" max="100" step="any" name="confidence"></label>
+      <p role="alert"></p><button type="submit" class="primary">Guardar predicción</button></form>`);
+    const form=$("record-form");
+    const recall=()=>{
+      const item=eligible.find(a=>a.id===form.elements.namedItem("item").value);
+      const m=state.review.metrics.find(x=>x.label===form.elements.metric.value);
+      const prior=state.review.learning.lessons.filter(x=>x.item===item.id||x.metric===m.label);
+      $("precedents").innerHTML=para(item.test)+(m.value!=null?para("Última acta · "+dateLabel(state.review.last)+" · "+fmt(m.value)):"")+
+        prior.slice(0,3).map(t=>`<div class="note"><b>Antecedente #${t.id} · ${outcomeText(t)}</b>${para(t.context)}${para(t.lesson)}${para(t.advice)}</div>`).join("");
+    };
+    form.elements.namedItem("item").onchange=recall;
+    form.elements.metric.onchange=()=>{
+      form.elements.baseline.value=form.elements.baseline_source.value=form.elements.target.value="";
+      recall();
+    };
+    recall();
+    save("forecast",v=>({...v,baseline:Number(v.baseline),target:Number(v.target),confidence:v.confidence===""?null:Number(v.confidence)}));
+  }
+  function outcome(t) {
+    const c=t.candidate;
+    modal(`<h2>Evaluar la recomendación</h2>${para(t.task)}${assessment(t)}
+      <p>Usa únicamente resultados reales del ${dateLabel(t.due)} al ${dateLabel(t.end)}. Si el caso fue simulado, selecciona «Sin comparación válida».</p>
+      <form class="form" id="record-form">
+      <label>Aplicación<select name="mode" required><option value="">Seleccionar…</option>
+      ${state.today>=t.due?'<option value="applied">Aplicada con datos reales comparables</option>':""}
+      <option value="uncertain">Sin comparación válida</option><option value="unused">No se aplicó</option></select></label>
+      <div id="measurement"></div>
+      <label>Evidencia o motivo documentado<input name="evidence" required maxlength="600"></label>
+      <label>Lección para la próxima sesión y factores externos<textarea name="lesson" required maxlength="600"></textarea></label>
+      <label>Responsable de la revisión<input name="reviewer" required maxlength="120"></label>
+      ${t.result?'<label>Motivo de la corrección<input name="reason" maxlength="600" required></label>':""}
+      <p role="alert"></p><button class="primary" type="submit">Guardar evaluación</button></form>`);
+    const form=$("record-form");
+    form.elements.mode.onchange=()=>{
+      $("measurement").innerHTML=form.elements.mode.value!=="applied"?"":`
+        <label>Fuente<select name="source">${c?`<option value="minutes">Acta #${c.revision} · ${dateLabel(c.day)} · ${fmt(c.actual)}</option>`:""}
+        <option value="manual">Medición documentada</option></select></label><div id="manual-reading"></div>
+        <label>Efectos adversos<select required name="concern"><option value="">Seleccionar…</option><option value="no">Sin efectos adversos observados</option><option value="yes">Se detectaron efectos adversos</option></select></label>`;
+      if(!form.elements.source) return;
+      form.elements.source.onchange=()=>{
+        $("manual-reading").innerHTML=form.elements.source.value==="manual"?`
+          <label>Fecha observada<input type="date" required min="${t.due}" max="${t.end<state.today?t.end:state.today}" name="observed"></label>
+          <label>Valor observado<input type="number" step="any" name="actual" required></label>
+          ${c?'<label>Si difiere del acta, explica por qué<input name="difference" maxlength="600"></label>':""}`:"";
+      };
+      form.elements.source.onchange();
+    };
+    save("outcome",v=>({...v,forecast:t.id,meeting:c?.revision,actual:Number(v.actual),concern:v.concern==="yes"}));
+  }
   function reportBlock(r) {
     return `<div class="note"><b>Revisión de estrategia · ${esc(expert(r.chairman))}</b>
       <p>${esc(r.strategy)}</p>
@@ -18,6 +118,7 @@ async function councilPage() {
         "<p>Todavía no se ha registrado la reunión inicial.</p>"}
       ${r.warnings.map(w=>`<p><b>•</b> ${esc(w)}</p>`).join("")}
       <details><summary>Preguntas para la próxima sesión</summary><ol>${r.agenda.map(q=>`<li>${esc(q)}</li>`).join("")}</ol></details></div>
+      ${summary(r.learning)}
       <div class="panel"><h3>Indicadores semanales</h3>
       <p>Último registro comparado con el último disponible de una semana previa.</p>
       <div class="council-scroll"><table><thead><tr><th>Indicador</th><th>${r.previous ? dateLabel(r.previous) : "Anterior"}</th><th>${r.last ? dateLabel(r.last) : "Actual"}</th><th>Cambio</th></tr></thead>
@@ -39,14 +140,19 @@ async function councilPage() {
       <button class="secondary" id="action-add">Nuevo compromiso</button>
       <button class="text" data-go="chair">Estrategia y simulador</button></div>
       <div class="council-counts">${[[r.active,"Activos"],[r.overdue.length,"Vencidos"],[r.blocked.length,"Bloqueados"],[r.upcoming.length,"Vencen en 7 días"]].map(([n,t])=>`<div class="panel"><strong>${n}</strong><small>${t}</small></div>`).join("")}</div>
-      <div class="tools">${[["agenda","Revisión"],["tasks","Compromisos"],["log","Memoria"]].map(([id,label])=>`<button class="secondary" data-tab="${id}">${label}</button>`).join("")}</div>
+      <div class="tools">${[["agenda","Revisión"],["tasks","Compromisos"],["learn","Aprendizaje"],["log","Memoria"]].map(([id,label])=>`<button class="secondary" data-tab="${id}">${label}</button>`).join("")}</div>
       <section id="agenda">${reportBlock(r)}
       <h2>Para resolver</h2>${sorted.filter(a=>priority(a)<2).map(a=>actionRow(a,data.today,true)).join("")||"<p>Sin compromisos activos.</p>"}
       ${r.proposed?`<button class="text" data-tab="tasks">Revisar ${r.proposed} propuestas del plan de 90 días</button>`:""}</section>
       <section id="tasks"><p>Las propuestas del plan requieren responsable y fecha antes de contabilizarse. Los cambios conservan el historial.</p>
       ${sorted.map(a=>actionRow(a,data.today,true)).join("")}</section>
+      <section id="learn"><p>Define cómo comprobar una recomendación antes de conocer el resultado. El consejo recuperará los antecedentes del indicador o compromiso en pruebas posteriores.</p>
+      <button class="primary" id="predict">Fijar una predicción</button>${summary(r.learning)}
+      ${state.trials.map(trialView).join("")}</section>
       <section id="log"><div class="tools"><input type="search" id="council-search" placeholder="Buscar en títulos y fechas" aria-label="Buscar en títulos y fechas"></div>
       <div class="list">${data.history.map(h=>`<button data-log="${h.revision}"><div><small>${dateLabel(h.day)} · ${kinds[h.kind]}</small><strong>${esc(h.title)}</strong></div></button>`).join("")||"<p>Aquí aparecerán las actas, las revisiones y los cambios de compromisos.</p>"}</div></section>`;
+    $("predict").onclick=prediction;
+    page.querySelectorAll("[data-eval]").forEach(b=>b.onclick=()=>outcome(data.trials.find(t=>t.id===Number(b.dataset.eval))));
     $("meeting-add").onclick=meeting;
     $("action-add").onclick=()=>commitment();
     $("council-search").oninput=e=>page.querySelectorAll("[data-log]").forEach(b=>b.hidden=!norm(b.textContent).includes(norm(e.target.value)));
@@ -56,7 +162,7 @@ async function councilPage() {
       try {
         const row=await api("council/detail",{revision:Number(b.dataset.log)});
         modal(`<small>${dateLabel(row.day)}</small><h2>${esc(row.title)}</h2>
-          ${row.report ? reportBlock(row.report) : ""}
+          ${row.report ? reportBlock(row.report) : ""}${assessment(row.assessment)}
           ${row.notes ? `<b>Participantes</b>${para(row.participants)}<b>Objetivo</b>${para(row.objective)}
             <b>Discusión</b>${para(row.notes)}<b>Decisión</b>${para(row.decision)}
             <b>Próxima prioridad</b>${para(row.focus)}${row.dissent ? "<b>Disenso</b>"+para(row.dissent):""}
@@ -86,7 +192,7 @@ async function councilPage() {
       try {
         const values=Object.fromEntries(new FormData(form));
         const result=await api("council/"+action,{...make(values),revision});
-        if (page.isConnected) {render(result);tab(action==="meeting"?"log":"tasks");}
+        if (page.isConnected) {render(result);tab(action==="meeting"?"log":action==="commitment"?"tasks":"learn");}
         if(form.isConnected)popup.close();
       } catch(err) {form.querySelector("[role=alert]").textContent=err.message;submit.disabled=false;}
     };
@@ -102,6 +208,7 @@ async function councilPage() {
     const r=state.review;
     modal(`<h2>Registrar reunión</h2>
       ${state.last ? "<b>Decisión anterior</b>"+para(state.last.decision)+"<b>Prioridad pendiente</b>"+para(state.last.focus):""}
+      ${summary(r.learning)}
       ${r.dissent ? "<b>Disenso por revisar</b>"+para(r.dissent):""}
       <p>${r.active} compromisos activos · ${r.overdue.length} vencidos · ${r.blocked.length} bloqueados</p>
       ${state.items.filter(a=>["open","blocked"].includes(a.status)).map(a=>para(a.owner+" · "+dateLabel(a.due)+" · "+a.task)).join("")}

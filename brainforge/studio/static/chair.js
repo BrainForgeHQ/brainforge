@@ -67,6 +67,9 @@ function renderChair(output, data) {
     ${p?.metrics ? weeklyInputs(p.metrics) : ""}
     <div id="chair-actions">${rows.map(([id,day,owner,task,indicator],i)=>`<div class="panel form">
       <small>DÍA ${day} · ${name(id)}</small><b>${esc(task)}</b><p>${esc(indicator)}</p>
+      ${data.memory?.[task] ? `<div class="note"><b>Memoria del consejo · #${data.memory[task].revision}</b>
+        <p>${esc(data.memory[task].context)}</p><p>${esc(data.memory[task].lesson)}</p>
+        <p>${esc(data.memory[task].advice)}</p><b>${esc(data.memory[task].question)}</b></div>` : ""}
       <div class="chair-grid"><label>Responsable<input maxlength="90" data-key="owner${i}" value="${esc(owner)}"></label>
       <label>Resultado<select data-key="state${i}"><option value="">Pendiente</option><option value="ok">Cumple</option><option value="fail">No cumple</option><option value="conflict">En disputa</option></select></label></div>
       <label>Evidencia y fecha<input data-key="note${i}" maxlength="600" placeholder="Documento, medición y fecha de revisión"></label>

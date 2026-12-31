@@ -100,13 +100,20 @@ def dispatch(route, data):
         except sqlite3.Error:
             raise ValueError("No se pudo abrir la organización.") from None
     if route in ("/api/council/state", "/api/council/detail", "/api/council/meeting",
-                 "/api/council/commitment"):
+                 "/api/council/commitment", "/api/council/forecast", "/api/council/outcome"):
         try:
             return council.dispatch(route.rsplit("/", 1)[1], data)
         except sqlite3.Error:
             raise ValueError("No se pudo abrir el historial local.") from None
     if route == "/api/chair":
-        return chair.prepare(data)
+        board = chair.prepare(data)
+        if board.get("scenario") and council.available():
+            try:
+                lessons = council.dispatch("state", {})["review"]["learning"]["lessons"]
+                return council.learning.adapt(board, lessons)
+            except sqlite3.Error:
+                raise ValueError("No se pudo verificar la memoria del consejo.") from None
+        return board
     if route == "/api/practice":
         return practice.practice()
     if route == "/api/practice-run":
