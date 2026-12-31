@@ -1,0 +1,40 @@
+{
+  "editorial": [
+    {
+      "id": "pilot",
+      "question": "¿Cómo abordar factibilidad?",
+      "status": "supported",
+      "cases": [
+        "pilot"
+      ],
+      "sources": [
+        "https://assets.landing.ai/content/uploads/2018/12/AI-Transformation-Playbook-v8.pdf"
+      ]
+    },
+    {
+      "id": "skills",
+      "question": "¿Cómo abordar capacitación?",
+      "status": "supported",
+      "cases": [
+        "skills"
+      ],
+      "sources": [
+        "https://assets.landing.ai/content/uploads/2018/12/AI-Transformation-Playbook-v8.pdf"
+      ]
+    },
+    {
+      "id": "signed",
+      "question": "¿Cómo abordar factibilidad?",
+      "signed_only": true,
+      "status": "insufficient_evidence",
+      "withheld": [
+        "pilot"
+      ]
+    },
+    {
+      "id": "unknown",
+      "question": "¿Cuánto mide Marte?",
+      "status": "no_match"
+    }
+  ]
+}

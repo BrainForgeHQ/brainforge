@@ -15,6 +15,12 @@ from brainforge.consolidation import current
 from brainforge.discovery import digest
 from brainforge.text import _tokens
 
+DOCUMENTARY = frozenset({
+    "bezos", "jensen", "mcneill", "dunford", "hormozi", "damodaran",
+    "duke", "goldratt", "lencioni", "andreessen", "ng", "torres",
+    "cialdini", "munger", "drucker", "edmondson",
+})
+
 HOME = Path(".brainforge/organizations")
 SCHEMA = """
 CREATE TABLE members(
@@ -153,7 +159,7 @@ class Workspace:
         slug(expert)
         if not title.strip() or len(title) > 150:
             raise ValueError("Missing or oversized expert title")
-        if documentary and expert not in {"bezos", "jensen", "mcneill", "dunford", "hormozi", "damodaran"}:
+        if documentary and expert not in DOCUMENTARY:
             raise ValueError("Only reviewed documentary catalogs can be linked")
         self.db.execute("INSERT INTO experts VALUES (?,?,?)",
                         (expert, title, expert if documentary else None))

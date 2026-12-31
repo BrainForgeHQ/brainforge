@@ -1,0 +1,40 @@
+{
+  "editorial": [
+    {
+      "id": "quality",
+      "question": "¿Cómo abordar incertidumbre?",
+      "status": "supported",
+      "cases": [
+        "quality"
+      ],
+      "sources": [
+        "https://www.annieduke.com/playing-the-cards-youre-dealt-the-art-of-decision-making-with-ex-poker-pro-annie-duke/"
+      ]
+    },
+    {
+      "id": "stop",
+      "question": "¿Cómo abordar abandono?",
+      "status": "supported",
+      "cases": [
+        "stop"
+      ],
+      "sources": [
+        "https://www.annieduke.com/john-madden-on-quitting/"
+      ]
+    },
+    {
+      "id": "signed",
+      "question": "¿Cómo abordar incertidumbre?",
+      "signed_only": true,
+      "status": "insufficient_evidence",
+      "withheld": [
+        "quality"
+      ]
+    },
+    {
+      "id": "unknown",
+      "question": "¿Cuánto mide Marte?",
+      "status": "no_match"
+    }
+  ]
+}

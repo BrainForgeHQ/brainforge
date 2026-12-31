@@ -1,0 +1,13 @@
+[[cases]]
+id = "proof"
+terms = "testimonios referencias persuasión"
+action = "Presenta únicamente resultados verificables de operadores comparables con su autorización."
+check = "¿El caso citado representa las condiciones del comprador?"
+sources = ["https://www.influenceatwork.com/7-principles-of-persuasion/"]
+
+[[cases]]
+id = "reciprocity"
+terms = "reciprocidad corresponder"
+action = "Comparte una plantilla útil sin exigir datos ni compromiso de compra. Pregunta si resolvió el problema."
+check = "¿Obtiene valor el prospecto aunque decida no comprar?"
+sources = ["https://www.influenceatwork.com/7-principles-of-persuasion/"]

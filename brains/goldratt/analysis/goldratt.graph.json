@@ -1,0 +1,28 @@
+{
+  "models": {
+    "constraint": {
+      "name": "Restricción del sistema",
+      "principle": "La teoría de restricciones identifica qué limita el flujo global y busca aprovechar la capacidad existente antes de ampliarla.",
+      "boundary": "La cola mayor puede ser temporal."
+    },
+    "capacity": {
+      "name": "Capacidad efectiva",
+      "principle": "La teoría de restricciones identifica qué limita el flujo global y busca aprovechar la capacidad existente antes de ampliarla.",
+      "boundary": "Maximizar la ocupación local puede generar inventario."
+    }
+  },
+  "edges": [
+    {
+      "subject": "restricción",
+      "relation": "limita",
+      "object": "flujo global",
+      "source": "https://www.tocinstitute.org/five-focusing-steps.html"
+    },
+    {
+      "subject": "capacidad existente",
+      "relation": "se revisa antes de",
+      "object": "ampliación",
+      "source": "https://www.tocinstitute.org/five-focusing-steps.html"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "editorial": [
+    {
+      "id": "mission",
+      "question": "¿Cómo abordar misión?",
+      "status": "supported",
+      "cases": [
+        "mission"
+      ],
+      "sources": [
+        "https://drucker.institute/wp-content/uploads/2018/08/Reading_Drucker-on-Mission.pdf#page=1"
+      ]
+    },
+    {
+      "id": "value",
+      "question": "¿Cómo abordar beneficiario?",
+      "status": "supported",
+      "cases": [
+        "value"
+      ],
+      "sources": [
+        "https://drucker.institute/wp-content/uploads/2018/08/Reading_Drucker-on-What-the-Customer-Values.pdf#page=1"
+      ]
+    },
+    {
+      "id": "signed",
+      "question": "¿Cómo abordar misión?",
+      "signed_only": true,
+      "status": "insufficient_evidence",
+      "withheld": [
+        "mission"
+      ]
+    },
+    {
+      "id": "unknown",
+      "question": "¿Cuánto mide Marte?",
+      "status": "no_match"
+    }
+  ]
+}

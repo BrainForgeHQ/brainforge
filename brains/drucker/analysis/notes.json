@@ -1,0 +1,12 @@
+{
+  "https://drucker.institute/wp-content/uploads/2018/08/Reading_Drucker-on-Mission.pdf#page=1": {
+    "summary": "Una misión útil orienta el trabajo concreto que la organización realiza para quienes atiende.",
+    "kind": "commentary",
+    "sha256": "35626494ad07ea1d6221e5d90bcf78b51371d9a43b7560030649084fb02928f0"
+  },
+  "https://drucker.institute/wp-content/uploads/2018/08/Reading_Drucker-on-What-the-Customer-Values.pdf#page=1": {
+    "summary": "La dirección debe averiguar directamente qué valoran sus clientes en lugar de suponerlo.",
+    "kind": "commentary",
+    "sha256": "f9c72e26f42a7c19dd1e6a5f490ac66819e6c7179f2febd711eb2edea0fd04a3"
+  }
+}

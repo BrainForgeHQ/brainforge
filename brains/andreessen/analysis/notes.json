@@ -1,0 +1,12 @@
+{
+  "https://info.a16z.com/rs/382-JZB-798/images/marcs-ebook.pdf#page=32": {
+    "summary": "Un mercado con demanda real puede impulsar la adopción de un producto que resuelve esa necesidad.",
+    "kind": "commentary",
+    "sha256": "8f7ee1a4802f8c7ccf7bee6265d289efbfe40bbc231aac4ee6dc04522a021810"
+  },
+  "https://a16z.com/where-to-go-after-product-market-fit-an-interview-with-marc-andreessen/": {
+    "summary": "Atender solo a los primeros usuarios puede dejar sin cubrir necesidades del mercado más amplio.",
+    "kind": "commentary",
+    "sha256": "68dc85b009c41f8d691a21375434b9a668c4a162bfce0526d0b97c835eacd0f7"
+  }
+}

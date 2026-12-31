@@ -30,7 +30,8 @@ python3 -m brainforge.enterprise watch operaciones manual --credential "$k/demo.
 ```
 
 El catálogo documental compartido admite `bezos`, `jensen`, [`hormozi`](../brains/hormozi/assets/research/notes.md), [`dunford`](../brains/dunford/assets/research/notes.md), [`damodaran`](../brains/damodaran/assets/research/notes.md) y [`mcneill`](../brains/mcneill/README.md).
-La actualización de los cuatro últimos es manual. Sus notas son paráfrasis editoriales y quedan fuera del filtro de fuentes firmadas. Las notas internas
+También admite `duke`, `goldratt`, `lencioni`, `andreessen`, `ng`, `torres`, `cialdini`,
+`munger`, `drucker` y `edmondson`. Salvo Bezos y Huang, la actualización es manual. Sus notas son paráfrasis editoriales y quedan fuera del filtro de fuentes firmadas. Las notas internas
 pertenecen a una sola organización. Quien tenga acceso al experto puede leer sus notas
 aprobadas. El permiso se retira con `remove producto operaciones` o `revoke producto`
 y la credencial del responsable. Los propietarios ven todos los expertos.
@@ -359,3 +360,21 @@ oculta la conclusión. Un error de descarga adicional incrementa `failed`. Una p
 modificada durante la comprobación se cuenta como `obsolete`. Cuando el original queda
 fuera del lote se conserva la última fecha de verificación. Los comentarios solo se
 muestran al responsable y no cambian el texto original ni se usan en respuestas de expertos.
+
+
+## Ejercicio privado en Studio
+
+La portada ofrece un ejercicio cuando existe `.brainforge/practice.json` en
+el equipo. Se abre también desde `http://127.0.0.1:8765/#practice`. El archivo
+queda fuera de Git y se sirve solo desde Studio local, sin autenticación
+entre usuarios de la misma máquina. Usa datos sintéticos.
+
+Incluye `title`, `subtitle`, `decision`, `facts` (lista de textos),
+`options` (pares de respuesta y comentario), `pilot`, `strategy`, `sources`
+y `groups` (lista de mesas). Cada mesa contiene `title`, `objective` y
+`seats`, un objeto indexado por dos a cinco identificadores documentales.
+Cada asiento aporta `proposal` y `check` preparados para el caso.
+Los criterios documentales se vuelven a consultar al abrir. Las preguntas
+preparadas se pueden revisar sin Ollama. La deliberación opcional envía
+al modelo local el objetivo, la decisión y los hechos con el catálogo
+de los participantes. Se audita por separado y no guarda decisiones.

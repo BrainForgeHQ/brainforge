@@ -1,0 +1,28 @@
+{
+  "models": {
+    "proof": {
+      "name": "Prueba social",
+      "principle": "La conducta de personas similares puede orientar decisiones y recibir algo útil puede motivar reciprocidad.",
+      "boundary": "Una demostración ficticia no es un testimonio."
+    },
+    "reciprocity": {
+      "name": "Reciprocidad",
+      "principle": "La conducta de personas similares puede orientar decisiones y recibir algo útil puede motivar reciprocidad.",
+      "boundary": "Un obsequio no crea una obligación."
+    }
+  },
+  "edges": [
+    {
+      "subject": "pares similares",
+      "relation": "aportan",
+      "object": "prueba social",
+      "source": "https://www.influenceatwork.com/7-principles-of-persuasion/"
+    },
+    {
+      "subject": "ayuda recibida",
+      "relation": "puede motivar",
+      "object": "reciprocidad",
+      "source": "https://www.influenceatwork.com/7-principles-of-persuasion/"
+    }
+  ]
+}

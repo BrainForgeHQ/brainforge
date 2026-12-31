@@ -1,0 +1,1 @@
+Ocultar vulnerabilidades debilita la confianza y la armonía aparente puede silenciar debates necesarios. [The Table Group](https://files.tablegroup.com/wp-content/uploads/2021/02/02131621/the_five_dysfunctions_of_a_team_model_and_summary.pdf#page=1).

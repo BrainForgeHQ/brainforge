@@ -1,0 +1,13 @@
+[[cases]]
+id = "quality"
+terms = "incertidumbre probabilidades azar"
+action = "Registra alternativas y probabilidades antes de conocer el desenlace. Revisa después qué información había disponible."
+check = "¿Cambiaría el juicio con la misma evidencia y el resultado contrario?"
+sources = ["https://www.annieduke.com/playing-the-cards-youre-dealt-the-art-of-decision-making-with-ex-poker-pro-annie-duke/"]
+
+[[cases]]
+id = "stop"
+terms = "abandono detener desistir"
+action = "Acuerda una fecha, una señal de salida y quién puede detener la prueba."
+check = "¿Qué observación justificaría suspender el piloto?"
+sources = ["https://www.annieduke.com/john-madden-on-quitting/"]

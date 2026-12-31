@@ -1,0 +1,13 @@
+[[cases]]
+id = "fit"
+terms = "encaje tracción pmf"
+action = "Comprueba si operadores independientes vuelven a usar el producto sin acompañamiento extraordinario."
+check = "¿Hay demanda repetida fuera del primer socio?"
+sources = ["https://info.a16z.com/rs/382-JZB-798/images/marcs-ebook.pdf#page=32"]
+
+[[cases]]
+id = "adopters"
+terms = "pioneros adopción masificación"
+action = "Contrasta los obstáculos de un operador convencional con los del socio inicial."
+check = "¿Qué impide adoptar la solución sin ayuda del equipo fundador?"
+sources = ["https://a16z.com/where-to-go-after-product-market-fit-an-interview-with-marc-andreessen/"]

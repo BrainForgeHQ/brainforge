@@ -1,0 +1,40 @@
+{
+  "editorial": [
+    {
+      "id": "speak",
+      "question": "¿Cómo abordar alertar?",
+      "status": "supported",
+      "cases": [
+        "speak"
+      ],
+      "sources": [
+        "https://www.hbs.edu/recruiting/guides-and-stories/leading-in-tough-times"
+      ]
+    },
+    {
+      "id": "learn",
+      "question": "¿Cómo abordar aprendizaje?",
+      "status": "supported",
+      "cases": [
+        "learn"
+      ],
+      "sources": [
+        "https://online.hbs.edu/podcast/amy-edmondson-on-building-high-performing-teams"
+      ]
+    },
+    {
+      "id": "signed",
+      "question": "¿Cómo abordar alertar?",
+      "signed_only": true,
+      "status": "insufficient_evidence",
+      "withheld": [
+        "speak"
+      ]
+    },
+    {
+      "id": "unknown",
+      "question": "¿Cuánto mide Marte?",
+      "status": "no_match"
+    }
+  ]
+}

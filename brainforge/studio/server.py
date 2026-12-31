@@ -14,6 +14,7 @@ from pathlib import Path
 
 from brainforge.enterprise.store import session
 from brainforge import decisions
+from brainforge.studio import practice
 from brainforge.concepts import inspect_graph
 from brainforge.discovery import save
 from brainforge.orchestration import _catalogs, orchestrate
@@ -30,6 +31,7 @@ def workspace():
     for key, catalog, _ in _catalogs(Path("brains")):
         graph = inspect_graph(catalog, key)
         profiles.append({"id": key, "name": catalog.experts[key].name.split(" · ")[0],
+                         "topic": catalog.experts[key].name.partition(" · ")[2].removesuffix(" (perfil documental)"),
                          "question": catalog.experts[key].question, "models": graph["models"],
                          "evidence": graph["evidence"]})
     records = decisions.summary()["decisions"]
@@ -47,7 +49,7 @@ def workspace():
                     skipped += 1
                     continue
                 drafts.append({k: record[k] for k in ("id", "name", "team")})
-    return {"experts": profiles, "decisions": sorted(records, key=lambda r: r["recorded"], reverse=True),
+    return {"practice": practice.available(), "experts": profiles, "decisions": sorted(records, key=lambda r: r["recorded"], reverse=True),
             "drafts": drafts, "skipped": skipped, "user": Path.home().name.capitalize()}
 
 
@@ -97,6 +99,17 @@ def dispatch(route, data):
             raise ValueError("Revisa la credencial y los permisos de autor y revisor.") from None
         except sqlite3.Error:
             raise ValueError("No se pudo abrir la organización.") from None
+    if route == "/api/practice":
+        return practice.practice()
+    if route == "/api/practice-run":
+        if type(data.get("index")) is not int:
+            raise ValueError("Selecciona una mesa.")
+        if not LOCK.acquire(blocking=False):
+            raise ValueError("Ya hay una consulta en curso.")
+        try:
+            return practice.practice(data["index"])
+        finally:
+            LOCK.release()
     if route == "/api/workspace":
         return workspace()
     if route == "/api/decision":

@@ -1,0 +1,15 @@
+{
+  "name": "Andrew Ng · Adopción de IA (perfil documental)",
+  "topics": [
+    "factibilidad",
+    "prototipo",
+    "pilotos",
+    "capacitación",
+    "entrenamiento",
+    "formación"
+  ],
+  "question": "¿Cuántas excepciones críticas omite el prototipo?",
+  "sources": [
+    "assets/research/notes.md"
+  ]
+}

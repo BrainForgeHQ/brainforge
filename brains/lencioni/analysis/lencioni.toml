@@ -1,0 +1,13 @@
+[[cases]]
+id = "trust"
+terms = "vulnerabilidad confianza cohesión"
+action = "Pide al líder describir un error propio y solicitar ayuda concreta."
+check = "¿Quién pediría ayuda antes de incumplir el plazo?"
+sources = ["https://files.tablegroup.com/wp-content/uploads/2021/02/02131621/the_five_dysfunctions_of_a_team_model_and_summary.pdf#page=1"]
+
+[[cases]]
+id = "conflict"
+terms = "desacuerdo debate disenso"
+action = "Recoge una objeción por área antes de cerrar la reunión y registra la decisión pendiente."
+check = "¿Qué objeción importante sigue sin discutirse?"
+sources = ["https://files.tablegroup.com/wp-content/uploads/2021/02/02131621/the_five_dysfunctions_of_a_team_model_and_summary.pdf#page=1"]

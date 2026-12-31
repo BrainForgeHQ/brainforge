@@ -1,0 +1,40 @@
+{
+  "editorial": [
+    {
+      "id": "opportunity",
+      "question": "¿Cómo abordar descubrimiento?",
+      "status": "supported",
+      "cases": [
+        "opportunity"
+      ],
+      "sources": [
+        "https://www.producttalk.org/opportunity-solution-trees/"
+      ]
+    },
+    {
+      "id": "assumptions",
+      "question": "¿Cómo abordar hipótesis?",
+      "status": "supported",
+      "cases": [
+        "assumptions"
+      ],
+      "sources": [
+        "https://www.producttalk.org/opportunity-solution-trees/"
+      ]
+    },
+    {
+      "id": "signed",
+      "question": "¿Cómo abordar descubrimiento?",
+      "signed_only": true,
+      "status": "insufficient_evidence",
+      "withheld": [
+        "opportunity"
+      ]
+    },
+    {
+      "id": "unknown",
+      "question": "¿Cuánto mide Marte?",
+      "status": "no_match"
+    }
+  ]
+}

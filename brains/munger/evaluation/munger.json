@@ -1,0 +1,40 @@
+{
+  "editorial": [
+    {
+      "id": "bias",
+      "question": "¿Cómo abordar sesgo?",
+      "status": "supported",
+      "cases": [
+        "bias"
+      ],
+      "sources": [
+        "https://fs.blog/great-talks/psychology-human-misjudgment/"
+      ]
+    },
+    {
+      "id": "invert",
+      "question": "¿Cómo abordar invertir?",
+      "status": "supported",
+      "cases": [
+        "invert"
+      ],
+      "sources": [
+        "https://fs.blog/great-talks/psychology-human-misjudgment/"
+      ]
+    },
+    {
+      "id": "signed",
+      "question": "¿Cómo abordar sesgo?",
+      "signed_only": true,
+      "status": "insufficient_evidence",
+      "withheld": [
+        "bias"
+      ]
+    },
+    {
+      "id": "unknown",
+      "question": "¿Cuánto mide Marte?",
+      "status": "no_match"
+    }
+  ]
+}

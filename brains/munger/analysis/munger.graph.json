@@ -1,0 +1,28 @@
+{
+  "models": {
+    "bias": {
+      "name": "Sesgo por incentivos",
+      "principle": "Las recompensas pueden distorsionar el juicio. Invertir el problema ayuda a examinar formas de equivocarse.",
+      "boundary": "El incentivo por sí solo no prueba mala conducta."
+    },
+    "invert": {
+      "name": "Inversión del problema",
+      "principle": "Las recompensas pueden distorsionar el juicio. Invertir el problema ayuda a examinar formas de equivocarse.",
+      "boundary": "Imaginar un fallo no estima su probabilidad."
+    }
+  },
+  "edges": [
+    {
+      "subject": "recompensas",
+      "relation": "pueden distorsionar",
+      "object": "juicio",
+      "source": "https://fs.blog/great-talks/psychology-human-misjudgment/"
+    },
+    {
+      "subject": "inversión del problema",
+      "relation": "revela",
+      "object": "errores posibles",
+      "source": "https://fs.blog/great-talks/psychology-human-misjudgment/"
+    }
+  ]
+}

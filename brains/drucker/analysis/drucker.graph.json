@@ -1,0 +1,28 @@
+{
+  "models": {
+    "mission": {
+      "name": "Misión operativa",
+      "principle": "Una misión útil orienta el trabajo concreto que la organización realiza para quienes atiende.",
+      "boundary": "Una declaración abstracta no permite decidir prioridades."
+    },
+    "value": {
+      "name": "Valor para el destinatario",
+      "principle": "La dirección debe averiguar directamente qué valoran sus clientes en lugar de suponerlo.",
+      "boundary": "El comprador y el usuario pueden valorar beneficios distintos."
+    }
+  },
+  "edges": [
+    {
+      "subject": "misión",
+      "relation": "orienta",
+      "object": "acción",
+      "source": "https://drucker.institute/wp-content/uploads/2018/08/Reading_Drucker-on-Mission.pdf#page=1"
+    },
+    {
+      "subject": "consulta directa",
+      "relation": "revela",
+      "object": "valor para el cliente",
+      "source": "https://drucker.institute/wp-content/uploads/2018/08/Reading_Drucker-on-What-the-Customer-Values.pdf#page=1"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "editorial": [
+    {
+      "id": "proof",
+      "question": "¿Cómo abordar testimonios?",
+      "status": "supported",
+      "cases": [
+        "proof"
+      ],
+      "sources": [
+        "https://www.influenceatwork.com/7-principles-of-persuasion/"
+      ]
+    },
+    {
+      "id": "reciprocity",
+      "question": "¿Cómo abordar reciprocidad?",
+      "status": "supported",
+      "cases": [
+        "reciprocity"
+      ],
+      "sources": [
+        "https://www.influenceatwork.com/7-principles-of-persuasion/"
+      ]
+    },
+    {
+      "id": "signed",
+      "question": "¿Cómo abordar testimonios?",
+      "signed_only": true,
+      "status": "insufficient_evidence",
+      "withheld": [
+        "proof"
+      ]
+    },
+    {
+      "id": "unknown",
+      "question": "¿Cuánto mide Marte?",
+      "status": "no_match"
+    }
+  ]
+}

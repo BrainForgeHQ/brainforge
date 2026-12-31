@@ -102,6 +102,7 @@ let db,
   pending = false;
 const titles = {
   home: "Inicio",
+  practice: "Caso práctico",
   experts: "Expertos",
   library: "Conocimiento",
   history: "Decisiones",
@@ -118,7 +119,7 @@ const portrait = (id) =>
 const description = (e) =>
   ({ jensen: "Tecnología e IA", bezos: "Estrategia empresarial", mcneill: "Operaciones · The Algorithm",
      hormozi: "Ofertas y adquisición", dunford: "Posicionamiento", damodaran: "Valoración y capital" })[e.id] ||
-  "Perfil documental";
+  e.topic || "Perfil documental";
 const head = (title, sub) =>
   `<h1>${esc(title)}</h1><p class="intro">${esc(sub)}</p>`;
 function section(name, go, action) {
@@ -153,6 +154,7 @@ function historyList(items) {
 function home() {
   view.innerHTML = `<div class="hero">${wave()}<h1>¿Qué quieres decidir hoy?</h1><p>Plantea tu objetivo y BrainForge reunirá a los expertos adecuados.</p>
  <form class="prompt" id="start">${icon("spark", 22)}<input aria-label="Objetivo del board" required maxlength="1200" placeholder="Escribe tu pregunta o decisión…" id="goal"><button class="primary">Preparar board ${icon("arrow", 18)}</button></form></div>
+ ${db.practice ? '<div class="tools"><button data-go="practice" class="primary">Abrir caso práctico local</button></div>' : ""}
  ${section("Mis expertos", "experts", "Ver todos")}${cards(db.experts.slice(0, 6))}
  ${section("Decisiones recientes", "history", "Ver historial")}${historyList(db.decisions.slice(0, 3))}`;
   $("start").onsubmit = (e) => {
@@ -458,6 +460,7 @@ function go(key, goal = "") {
   document
     .querySelectorAll("nav button")
     .forEach((el) => el.classList.toggle("active", el.dataset.go === key));
+  if (key === "practice") exercise();
   if (key === "home") home();
   if (key === "experts")
     view.innerHTML =
@@ -517,7 +520,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") $("side").classList.remove("visible");
 });
 refresh()
-  .then(() => go("home"))
+  .then(() => go(location.hash === "#practice" && db.practice ? "practice" : "home"))
   .catch((err) => (view.innerHTML = problem(err)));
 
 function reviews() {
@@ -676,5 +679,61 @@ function reviews() {
         }, {once:true});
       };
     });
+  }
+}
+async function exercise() {
+  view.innerHTML = "<p>Preparando las mesas…</p>";
+  try {
+    const p = await api("practice");
+    if ($("where").textContent !== titles.practice) return;
+    view.innerHTML = head(p.title, p.subtitle) +
+      `<div class="panel"><h2>${esc(p.decision)}</h2>
+      ${p.facts.map(f => `<p>${esc(f)}</p>`).join("")}
+      <h3>Elige cómo actuarías</h3>
+      <div class="tools">${p.options.map(([label], i) => `<button class="text" data-option="${i}">${esc(label)}</button>`).join("")}</div>
+      <div role="status" id="feedback"></div></div>
+      ${section("Mesas de trabajo")}
+      <p>Aplicaciones propuestas por BrainForge. Revisa las fuentes de cada criterio antes de decidir.</p>
+      <div class="tools">${p.groups.map((g,i) => `<button data-table="${i}">${esc(g.title)}</button>`).join("")}</div>
+      <div id="round"></div>
+      ${section("Cómo evaluar el piloto")}<div class="panel"><p>${esc(p.pilot)}</p><p>${esc(p.strategy)}</p>
+      <small>${esc(p.sources)}</small></div>`;
+    view.querySelectorAll("[data-option]").forEach(b => b.onclick = () => {
+      $("feedback").innerHTML = `<p class="note">${esc(p.options[b.dataset.option][1])}</p>`;
+    });
+    function table(i) {
+      const group = p.groups[i];
+      view.querySelectorAll("[data-table]").forEach(b => {
+        b.className = Number(b.dataset.table) === i ? "primary" : "text";
+        b.setAttribute("aria-pressed", String(Number(b.dataset.table) === i));
+      });
+      $("round").innerHTML = `<div class="panel"><h2>${esc(group.title)}</h2><p>${esc(group.objective)}</p>
+        ${Object.entries(group.seats).map(([id, r]) => `<h3>${esc(getExpert(id)?.name || id)}</h3>
+        <p>${esc(r.proposal)}</p><b>${esc(r.check)}</b>
+        <details><summary>Criterio y fuentes</summary><p>${esc(r.test)}</p>${r.evidence.map(noteLink).join("")}</details>`).join("")}
+        ${Object.keys(group.withheld).length ? "<p>Hay perspectivas retenidas por falta de respaldo.</p>" :
+        '<div class="tools"><button id="simulate" class="primary">Deliberar con el modelo local</button></div>'}</div>
+        <div id="simulation"></div>${challengeList(group.challenges)}`;
+      if ($("simulate")) $("simulate").onclick = async () => {
+        const output = $("simulation");
+        pending = true;
+        view.querySelectorAll("[data-table],#simulate").forEach(b => b.disabled = true);
+        output.innerHTML = '<p class="busy">Verificando propuestas y objeciones. Puede tardar varios minutos.</p>';
+        try {
+          const result = await api("practice-run", {index: i});
+          output.innerHTML = result.synthesis ? report(result) :
+            '<p class="note">La auditoría retuvo la recomendación. Puedes revisar las preguntas preliminares y las fuentes.</p>';
+        } catch (err) {
+          output.innerHTML = problem(err);
+        } finally {
+          pending = false;
+          view.querySelectorAll("[data-table],#simulate").forEach(b => b.disabled = false);
+        }
+      };
+    }
+    view.querySelectorAll("[data-table]").forEach(b => b.onclick = () => table(Number(b.dataset.table)));
+    table(0);
+  } catch (err) {
+    view.innerHTML = problem(err);
   }
 }

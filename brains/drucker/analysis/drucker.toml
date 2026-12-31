@@ -1,0 +1,13 @@
+[[cases]]
+id = "mission"
+terms = "misión propósito dirección"
+action = "Formula el cambio para el destinatario y elimina una actividad que no contribuya a él."
+check = "¿Qué resultado externo justifica esta actividad?"
+sources = ["https://drucker.institute/wp-content/uploads/2018/08/Reading_Drucker-on-Mission.pdf#page=1"]
+
+[[cases]]
+id = "value"
+terms = "beneficiario destinatario necesidades"
+action = "Pregunta por separado al usuario y al comprador qué cambia en su trabajo."
+check = "¿Quién recibe el beneficio y cómo lo reconoce?"
+sources = ["https://drucker.institute/wp-content/uploads/2018/08/Reading_Drucker-on-What-the-Customer-Values.pdf#page=1"]

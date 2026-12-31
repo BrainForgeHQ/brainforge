@@ -1,0 +1,28 @@
+{
+  "models": {
+    "trust": {
+      "name": "Confianza y vulnerabilidad",
+      "principle": "Ocultar vulnerabilidades debilita la confianza y la armonía aparente puede silenciar debates necesarios.",
+      "boundary": "Compartir errores requiere una respuesta respetuosa."
+    },
+    "conflict": {
+      "name": "Conflicto productivo",
+      "principle": "Ocultar vulnerabilidades debilita la confianza y la armonía aparente puede silenciar debates necesarios.",
+      "boundary": "La discrepancia debe centrarse en ideas."
+    }
+  },
+  "edges": [
+    {
+      "subject": "vulnerabilidad",
+      "relation": "favorece",
+      "object": "confianza",
+      "source": "https://files.tablegroup.com/wp-content/uploads/2021/02/02131621/the_five_dysfunctions_of_a_team_model_and_summary.pdf#page=1"
+    },
+    {
+      "subject": "armonía aparente",
+      "relation": "puede inhibir",
+      "object": "debate",
+      "source": "https://files.tablegroup.com/wp-content/uploads/2021/02/02131621/the_five_dysfunctions_of_a_team_model_and_summary.pdf#page=1"
+    }
+  ]
+}

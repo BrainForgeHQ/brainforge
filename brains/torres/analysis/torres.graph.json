@@ -1,0 +1,28 @@
+{
+  "models": {
+    "opportunity": {
+      "name": "Árbol de oportunidades",
+      "principle": "El árbol de oportunidades conecta resultados deseados, necesidades y soluciones, y permite priorizar supuestos para probar.",
+      "boundary": "La petición de una función puede ocultar otra necesidad."
+    },
+    "assumptions": {
+      "name": "Pruebas de supuestos",
+      "principle": "El árbol de oportunidades conecta resultados deseados, necesidades y soluciones, y permite priorizar supuestos para probar.",
+      "boundary": "Una prueba positiva solo cubre el supuesto observado."
+    }
+  },
+  "edges": [
+    {
+      "subject": "oportunidad",
+      "relation": "vincula",
+      "object": "resultado y solución",
+      "source": "https://www.producttalk.org/opportunity-solution-trees/"
+    },
+    {
+      "subject": "supuestos",
+      "relation": "orientan",
+      "object": "pruebas",
+      "source": "https://www.producttalk.org/opportunity-solution-trees/"
+    }
+  ]
+}

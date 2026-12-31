@@ -1,0 +1,13 @@
+[[cases]]
+id = "opportunity"
+terms = "descubrimiento oportunidades entrevistas"
+action = "Reconstruye el último incidente con el usuario y enumera dos formas de resolver la necesidad observada."
+check = "¿En qué paso concreto perdió tiempo el usuario?"
+sources = ["https://www.producttalk.org/opportunity-solution-trees/"]
+
+[[cases]]
+id = "assumptions"
+terms = "hipótesis supuestos validar"
+action = "Elige la premisa cuya falsedad descartaría la solución y pruébala con un prototipo sencillo."
+check = "¿Qué supuesto puede invalidar la propuesta antes de construirla?"
+sources = ["https://www.producttalk.org/opportunity-solution-trees/"]

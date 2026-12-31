@@ -1,0 +1,12 @@
+{
+  "https://www.hbs.edu/recruiting/guides-and-stories/leading-in-tough-times": {
+    "summary": "La seguridad para hablar y la exigencia de un buen desempeño pueden coexistir.",
+    "kind": "commentary",
+    "sha256": "4ca416f7f13a551eb2016ea5c6ebbb10eb8ae09133fb7bf151eae2b720152b61"
+  },
+  "https://online.hbs.edu/podcast/amy-edmondson-on-building-high-performing-teams": {
+    "summary": "Un fallo puede aportar aprendizaje si explora una incertidumbre nueva mediante una prueba pequeña e informada.",
+    "kind": "commentary",
+    "sha256": "5a18f884b46f69bb3e44bdc1a18a9de3963503e6ef52725ac229977ce0e1d1f3"
+  }
+}

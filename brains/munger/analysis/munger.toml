@@ -1,0 +1,13 @@
+[[cases]]
+id = "bias"
+terms = "sesgo incentivos bonos"
+action = "Identifica quién gana por cerrar rápido y revisa una muestra de cierres reabiertos."
+check = "¿Premiamos cerrar una alerta aunque el problema continúe?"
+sources = ["https://fs.blog/great-talks/psychology-human-misjudgment/"]
+
+[[cases]]
+id = "invert"
+terms = "invertir premortem fracaso"
+action = "Describe cómo producir deliberadamente un mal resultado y convierte cada causa en una comprobación."
+check = "¿Qué error haría inútil una conciliación aparentemente correcta?"
+sources = ["https://fs.blog/great-talks/psychology-human-misjudgment/"]

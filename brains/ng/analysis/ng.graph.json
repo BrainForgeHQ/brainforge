@@ -1,0 +1,28 @@
+{
+  "models": {
+    "pilot": {
+      "name": "Pilotos de IA",
+      "principle": "Ng propone iniciar la transformación con proyectos de IA realizables que generen impulso y desarrollar capacidades internas.",
+      "boundary": "Una demo favorable puede ocultar excepciones."
+    },
+    "skills": {
+      "name": "Capacidad interna de IA",
+      "principle": "Ng propone iniciar la transformación con proyectos de IA realizables que generen impulso y desarrollar capacidades internas.",
+      "boundary": "Un curso completado no demuestra autonomía."
+    }
+  },
+  "edges": [
+    {
+      "subject": "piloto viable",
+      "relation": "genera",
+      "object": "aprendizaje",
+      "source": "https://assets.landing.ai/content/uploads/2018/12/AI-Transformation-Playbook-v8.pdf"
+    },
+    {
+      "subject": "formación",
+      "relation": "desarrolla",
+      "object": "capacidad interna",
+      "source": "https://assets.landing.ai/content/uploads/2018/12/AI-Transformation-Playbook-v8.pdf"
+    }
+  ]
+}

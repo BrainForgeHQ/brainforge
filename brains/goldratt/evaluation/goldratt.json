@@ -1,0 +1,40 @@
+{
+  "editorial": [
+    {
+      "id": "constraint",
+      "question": "¿Cómo abordar restricción?",
+      "status": "supported",
+      "cases": [
+        "constraint"
+      ],
+      "sources": [
+        "https://www.tocinstitute.org/five-focusing-steps.html"
+      ]
+    },
+    {
+      "id": "capacity",
+      "question": "¿Cómo abordar subordinar?",
+      "status": "supported",
+      "cases": [
+        "capacity"
+      ],
+      "sources": [
+        "https://www.tocinstitute.org/five-focusing-steps.html"
+      ]
+    },
+    {
+      "id": "signed",
+      "question": "¿Cómo abordar restricción?",
+      "signed_only": true,
+      "status": "insufficient_evidence",
+      "withheld": [
+        "constraint"
+      ]
+    },
+    {
+      "id": "unknown",
+      "question": "¿Cuánto mide Marte?",
+      "status": "no_match"
+    }
+  ]
+}

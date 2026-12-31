@@ -1,0 +1,28 @@
+{
+  "models": {
+    "fit": {
+      "name": "Encaje con el mercado",
+      "principle": "Un mercado con demanda real puede impulsar la adopción de un producto que resuelve esa necesidad.",
+      "boundary": "La curiosidad inicial no prueba demanda sostenida."
+    },
+    "adopters": {
+      "name": "Después de los pioneros",
+      "principle": "Atender solo a los primeros usuarios puede dejar sin cubrir necesidades del mercado más amplio.",
+      "boundary": "Un segmento nuevo puede requerir capacidades distintas."
+    }
+  },
+  "edges": [
+    {
+      "subject": "demanda",
+      "relation": "favorece",
+      "object": "adopción",
+      "source": "https://info.a16z.com/rs/382-JZB-798/images/marcs-ebook.pdf#page=32"
+    },
+    {
+      "subject": "primeros usuarios",
+      "relation": "pueden diferir del",
+      "object": "mercado amplio",
+      "source": "https://a16z.com/where-to-go-after-product-market-fit-an-interview-with-marc-andreessen/"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "editorial": [
+    {
+      "id": "fit",
+      "question": "¿Cómo abordar encaje?",
+      "status": "supported",
+      "cases": [
+        "fit"
+      ],
+      "sources": [
+        "https://info.a16z.com/rs/382-JZB-798/images/marcs-ebook.pdf#page=32"
+      ]
+    },
+    {
+      "id": "adopters",
+      "question": "¿Cómo abordar pioneros?",
+      "status": "supported",
+      "cases": [
+        "adopters"
+      ],
+      "sources": [
+        "https://a16z.com/where-to-go-after-product-market-fit-an-interview-with-marc-andreessen/"
+      ]
+    },
+    {
+      "id": "signed",
+      "question": "¿Cómo abordar encaje?",
+      "signed_only": true,
+      "status": "insufficient_evidence",
+      "withheld": [
+        "fit"
+      ]
+    },
+    {
+      "id": "unknown",
+      "question": "¿Cuánto mide Marte?",
+      "status": "no_match"
+    }
+  ]
+}

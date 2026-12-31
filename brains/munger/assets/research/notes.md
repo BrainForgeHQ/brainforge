@@ -1,0 +1,1 @@
+Las recompensas pueden distorsionar el juicio. Invertir el problema ayuda a examinar formas de equivocarse. [Farnam Street · charla de Munger](https://fs.blog/great-talks/psychology-human-misjudgment/).

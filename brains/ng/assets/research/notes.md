@@ -1,0 +1,1 @@
+Ng propone iniciar la transformación con proyectos de IA realizables que generen impulso y desarrollar capacidades internas. [AI Transformation Playbook](https://assets.landing.ai/content/uploads/2018/12/AI-Transformation-Playbook-v8.pdf).

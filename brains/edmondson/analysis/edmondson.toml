@@ -1,0 +1,13 @@
+[[cases]]
+id = "speak"
+terms = "alertar silencio represalias"
+action = "Simula una discrepancia cerca del cierre y observa si un operador puede detener y escalar la revisión."
+check = "¿Quién puede alertar de un error sin temor a represalias?"
+sources = ["https://www.hbs.edu/recruiting/guides-and-stories/leading-in-tough-times"]
+
+[[cases]]
+id = "learn"
+terms = "aprendizaje experimentación fallos"
+action = "Aísla la prueba de la operación real y documenta qué incertidumbre se resolvió al fallar."
+check = "¿Qué aprendemos si falla el ensayo y cómo limitamos su impacto?"
+sources = ["https://online.hbs.edu/podcast/amy-edmondson-on-building-high-performing-teams"]

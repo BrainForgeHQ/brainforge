@@ -1,0 +1,28 @@
+{
+  "models": {
+    "speak": {
+      "name": "Seguridad psicológica",
+      "principle": "La seguridad para hablar y la exigencia de un buen desempeño pueden coexistir.",
+      "boundary": "Poder hablar no exime de corregir errores."
+    },
+    "learn": {
+      "name": "Fallo inteligente",
+      "principle": "Un fallo puede aportar aprendizaje si explora una incertidumbre nueva mediante una prueba pequeña e informada.",
+      "boundary": "Repetir un error conocido exige corrección."
+    }
+  },
+  "edges": [
+    {
+      "subject": "seguridad psicológica",
+      "relation": "facilita",
+      "object": "advertencias",
+      "source": "https://www.hbs.edu/recruiting/guides-and-stories/leading-in-tough-times"
+    },
+    {
+      "subject": "prueba acotada",
+      "relation": "facilita",
+      "object": "aprendizaje",
+      "source": "https://online.hbs.edu/podcast/amy-edmondson-on-building-high-performing-teams"
+    }
+  ]
+}

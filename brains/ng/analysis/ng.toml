@@ -1,0 +1,13 @@
+[[cases]]
+id = "pilot"
+terms = "factibilidad prototipo pilotos"
+action = "Prueba una sola tarea con ejemplos etiquetados y un conjunto separado de evaluación. Contrasta los errores con el proceso manual."
+check = "¿Cuántas excepciones críticas omite el prototipo?"
+sources = ["https://assets.landing.ai/content/uploads/2018/12/AI-Transformation-Playbook-v8.pdf"]
+
+[[cases]]
+id = "skills"
+terms = "capacitación entrenamiento formación"
+action = "Entrena a los operadores con errores conocidos y comprueba si pueden detectarlos sin asistencia."
+check = "¿Puede el operador reconocer y escalar una predicción incorrecta?"
+sources = ["https://assets.landing.ai/content/uploads/2018/12/AI-Transformation-Playbook-v8.pdf"]

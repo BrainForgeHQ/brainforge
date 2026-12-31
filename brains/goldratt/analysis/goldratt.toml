@@ -1,0 +1,13 @@
+[[cases]]
+id = "constraint"
+terms = "restricción restricciones cuello"
+action = "Registra tiempos y colas por etapa. Comprueba dónde liberar una hora cambia las entregas completas."
+check = "¿Qué etapa limita los expedientes completos por día?"
+sources = ["https://www.tocinstitute.org/five-focusing-steps.html"]
+
+[[cases]]
+id = "capacity"
+terms = "subordinar saturación ociosidad"
+action = "Evita que lleguen expedientes incompletos a la etapa limitante y compara el flujo total antes de contratar."
+check = "¿Qué capacidad recuperamos evitando retrabajo en la etapa limitante?"
+sources = ["https://www.tocinstitute.org/five-focusing-steps.html"]
